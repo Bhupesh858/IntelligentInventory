@@ -1,12 +1,86 @@
 import { useState } from "react";
 import "./App.css";
+
+import Login from "./pages/Login";
+import Register from "./pages/Register";
 import Products from "./pages/Products";
 import Categories from "./pages/Categories";
 import Suppliers from "./pages/Suppliers";
+import Staff from "./pages/Staff";
+
 
 function App() {
-  const [currentPage, setCurrentPage] = useState("dashboard");
+
+    // ==========================================
+    // AUTHENTICATION
+    // ==========================================
+
+    const [user, setUser] = useState(() => {
+
+        const savedUser =
+            localStorage.getItem("user");
+
+        return savedUser
+            ? JSON.parse(savedUser)
+            : null;
+
+    });
+
+    const [authPage, setAuthPage] =
+    useState("login");
+
+
+    // ==========================================
+    // CURRENT PAGE
+    // ==========================================
+
+    const [currentPage, setCurrentPage] =
+        useState("dashboard");
+
+
+    // ==========================================
+    // LOGIN
+    // ==========================================
+
+    const handleLogin = (loggedInUser) => {
+
+        setUser(loggedInUser);
+
+        setCurrentPage("dashboard");
+
+    };
+
+
+    // ==========================================
+    // SHOW LOGIN IF NOT AUTHENTICATED
+    // ==========================================
+if (!user) {
+
+    if (authPage === "register") {
+
+        return (
+            <Register
+                onRegister={() =>
+                    setAuthPage("login")
+                }
+            />
+        );
+
+    }
+
     return (
+        <Login
+            onLogin={handleLogin}
+            onRegister={() =>
+                setAuthPage("register")
+            }
+        />
+    );
+
+}
+
+    return (
+
         <div className="app">
 
             {/* ==========================================
@@ -16,6 +90,7 @@ function App() {
             <aside className="sidebar">
 
                 <div className="sidebar-brand">
+
                     <div className="brand-icon">
                         📦
                     </div>
@@ -24,104 +99,263 @@ function App() {
                         <h1>Intelligent</h1>
                         <span>Inventory</span>
                     </div>
+
                 </div>
+
 
                 <nav className="sidebar-navigation">
 
                     <div className="nav-section">
+
                         <p className="nav-section-title">
                             MAIN
                         </p>
 
-                       <button
-    className={`nav-item ${
-        currentPage === "dashboard" ? "active" : ""
-    }`}
-    onClick={() => setCurrentPage("dashboard")}
->
-    <span className="nav-icon">▣</span>
-    <span>Dashboard</span>
-</button>
 
                         <button
-    className={`nav-item ${
-        currentPage === "products" ? "active" : ""
-    }`}
-    onClick={() => setCurrentPage("products")}
->
-    <span className="nav-icon">▤</span>
-    <span>Products</span>
-</button>
-
-                        <button
-    className={`nav-item ${
-        currentPage === "categories" ? "active" : ""
-    }`}
-    onClick={() => setCurrentPage("categories")}
->
-    <span className="nav-icon">◈</span>
-    <span>Categories</span>
-</button>
-
-                        <button
-                        className={`nav-item ${
-                            currentPage === "suppliers" ? "active" : ""}`}
-                            onClick={() => setCurrentPage("suppliers")}
+                            className={`nav-item ${
+                                currentPage === "dashboard"
+                                    ? "active"
+                                    : ""
+                            }`}
+                            onClick={() =>
+                                setCurrentPage("dashboard")
+                            }
                         >
-                            <span className="nav-icon">♙</span>
-                            <span>Suppliers</span>
+
+                            <span className="nav-icon">
+                                ▣
+                            </span>
+
+                            <span>
+                                Dashboard
+                            </span>
+
                         </button>
+
+
+                        <button
+                            className={`nav-item ${
+                                currentPage === "products"
+                                    ? "active"
+                                    : ""
+                            }`}
+                            onClick={() =>
+                                setCurrentPage("products")
+                            }
+                        >
+
+                            <span className="nav-icon">
+                                ▤
+                            </span>
+
+                            <span>
+                                Products
+                            </span>
+
+                        </button>
+
+
+                        <button
+                            className={`nav-item ${
+                                currentPage === "categories"
+                                    ? "active"
+                                    : ""
+                            }`}
+                            onClick={() =>
+                                setCurrentPage("categories")
+                            }
+                        >
+
+                            <span className="nav-icon">
+                                ◈
+                            </span>
+
+                            <span>
+                                Categories
+                            </span>
+
+                        </button>
+
+
+                        <button
+                            className={`nav-item ${
+                                currentPage === "suppliers"
+                                    ? "active"
+                                    : ""
+                            }`}
+                            onClick={() =>
+                                setCurrentPage("suppliers")
+                            }
+                        >
+
+                            <span className="nav-icon">
+                                ♙
+                            </span>
+
+                            <span>
+                                Suppliers
+                            </span>
+
+                        </button>
+
                     </div>
 
+
                     <div className="nav-section">
+
                         <p className="nav-section-title">
                             INVENTORY
                         </p>
 
-                        <a href="#" className="nav-item">
-                            <span className="nav-icon">↓</span>
-                            <span>Purchases</span>
+
+                        <a
+                            href="#"
+                            className="nav-item"
+                        >
+
+                            <span className="nav-icon">
+                                ↓
+                            </span>
+
+                            <span>
+                                Purchases
+                            </span>
+
                         </a>
 
-                        <a href="#" className="nav-item">
-                            <span className="nav-icon">↑</span>
-                            <span>Sales</span>
+
+                        <a
+                            href="#"
+                            className="nav-item"
+                        >
+
+                            <span className="nav-icon">
+                                ↑
+                            </span>
+
+                            <span>
+                                Sales
+                            </span>
+
                         </a>
 
-                        <a href="#" className="nav-item">
-                            <span className="nav-icon">▥</span>
-                            <span>Inventory</span>
+
+                        <a
+                            href="#"
+                            className="nav-item"
+                        >
+
+                            <span className="nav-icon">
+                                ▥
+                            </span>
+
+                            <span>
+                                Inventory
+                            </span>
+
                         </a>
+
                     </div>
 
+                    {user?.role === "admin" && (
+
+    <div className="nav-section">
+
+        <p className="nav-section-title">
+            MANAGEMENT
+        </p>
+
+        <button
+            className={`nav-item ${
+                currentPage === "staff"
+                    ? "active"
+                    : ""
+            }`}
+            onClick={() =>
+                setCurrentPage("staff")
+            }
+        >
+
+            <span className="nav-icon">
+                👥
+            </span>
+
+            <span>
+                Staff Management
+            </span>
+
+        </button>
+
+    </div>
+
+)}
+
+
                     <div className="nav-section">
+
                         <p className="nav-section-title">
                             INTELLIGENCE
                         </p>
 
-                        <a href="#" className="nav-item ai-nav">
-                            <span className="nav-icon">✦</span>
-                            <span>AI Forecast</span>
+
+                        <a
+                            href="#"
+                            className="nav-item ai-nav"
+                        >
+
+                            <span className="nav-icon">
+                                ✦
+                            </span>
+
+                            <span>
+                                AI Forecast
+                            </span>
+
                         </a>
 
-                        <a href="#" className="nav-item">
-                            <span className="nav-icon">▥</span>
-                            <span>Reports</span>
+
+                        <a
+                            href="#"
+                            className="nav-item"
+                        >
+
+                            <span className="nav-icon">
+                                ▥
+                            </span>
+
+                            <span>
+                                Reports
+                            </span>
+
                         </a>
+
                     </div>
 
                 </nav>
 
+
                 <div className="sidebar-footer">
 
-                    <a href="#" className="nav-item">
-                        <span className="nav-icon">⚙</span>
-                        <span>Settings</span>
+                    <a
+                        href="#"
+                        className="nav-item"
+                    >
+
+                        <span className="nav-icon">
+                            ⚙
+                        </span>
+
+                        <span>
+                            Settings
+                        </span>
+
                     </a>
 
                 </div>
 
             </aside>
+
 
             {/* ==========================================
                 MAIN AREA
@@ -129,79 +363,151 @@ function App() {
 
             <div className="main-area">
 
-                {/* TOP HEADER */}
+
+                {/* ==========================================
+                    TOP HEADER
+                ========================================== */}
 
                 <header className="top-header">
 
                     <div className="header-left">
+
                         <div>
-                            <h2>Dashboard</h2>
+
+                            <h2>
+                                {currentPage === "dashboard"
+                                ? "Dashboard"
+                                : currentPage === "products"
+                                ? "Products"
+                                : currentPage === "categories"
+                                ? "Categories"
+                                : currentPage === "suppliers"
+                                ? "Suppliers"
+                                : currentPage === "staff"
+                                ? "Staff Management"
+                                : "Dashboard"
+                                                
+                                }
+                            </h2>
+
                             <p>
-                                Overview of your inventory
+                                {currentPage === "dashboard"
+                                    ? "Overview of your inventory"
+                                    : "Manage your inventory system"
+                                }
                             </p>
-                        </div>
-                    </div>
-
-                    <div className="header-right">
-
-                        <button className="notification-button">
-                            🔔
-                        </button>
-
-                        <div className="user-profile">
-
-                            <div className="user-avatar">
-                                A
-                            </div>
-
-                            <div className="user-info">
-                                <strong>Admin</strong>
-                                <span>Inventory Manager</span>
-                            </div>
 
                         </div>
 
                     </div>
 
-                </header>
 
-                {/* CONTENT */}
+                 <div className="header-right">
 
-                <main className="content">
+    <button className="notification-button">
+        🔔
+    </button>
 
-    <div className="content-container">
+    <div className="user-profile">
 
-        {currentPage === "dashboard" && (
-            <div className="welcome-section">
-                <h1>
-                    Welcome to Intelligent Inventory
-                </h1>
+        <div className="user-avatar">
+            {
+                user?.name
+                    ?.charAt(0)
+                    ?.toUpperCase()
+            }
+        </div>
 
-                <p>
-                    Manage your products, stock, sales,
-                    purchases and demand forecasts from one place.
-                </p>
-            </div>
-        )}
+        <div className="user-info">
 
-        {currentPage === "products" && (
-            <Products />
-        )}
-        {currentPage === "categories" && (
-            <Categories />
-        )}
-        {currentPage === "suppliers" && (
-            <Suppliers />
-        )}
+            <strong>
+                {user?.name}
+            </strong>
+
+            <span>
+                {user?.role === "admin"
+                    ? "Administrator"
+                    : "Inventory Staff"
+                }
+            </span>
+
+        </div>
+
+        <button
+            className="logout-button"
+            onClick={() => {
+
+                localStorage.removeItem("token");
+                localStorage.removeItem("user");
+
+                setUser(null);
+                setCurrentPage("dashboard");
+
+            }}
+        >
+            Logout
+        </button>
 
     </div>
 
-</main>
+</div>
+                </header>
+
+
+                {/* ==========================================
+                    CONTENT
+                ========================================== */}
+
+                <main className="content">
+
+                    <div className="content-container">
+
+
+                        {currentPage === "dashboard" && (
+
+                            <div className="welcome-section">
+
+                                <h1>
+                                    Welcome to Intelligent Inventory
+                                </h1>
+
+                                <p>
+                                    Manage your products, stock, sales,
+                                    purchases and demand forecasts from one place.
+                                </p>
+
+                            </div>
+
+                        )}
+
+
+                        {currentPage === "products" && (
+                            <Products />
+                        )}
+
+
+                        {currentPage === "categories" && (
+                            <Categories />
+                        )}
+
+
+                        {currentPage === "suppliers" && (
+                            <Suppliers />
+                        )}
+                        {currentPage === "staff" && user?.role === "admin" && (
+                            <Staff />
+                        )}
+
+                    </div>
+
+                </main>
 
             </div>
 
         </div>
+
     );
+
 }
 
 export default App;
