@@ -9,6 +9,7 @@ import Suppliers from "./pages/Suppliers";
 import Staff from "./pages/Staff";
 import Purchases from "./pages/Purchases";
 import Sales from "./pages/Sales";
+import Inventory from "./pages/Inventory";
 
 
 function App() {
@@ -246,20 +247,26 @@ if (!user) {
 </button>
 
 
-                        <a
-                            href="#"
-                            className="nav-item"
-                        >
+                        <button
+    className={`nav-item ${
+        currentPage === "inventory"
+            ? "active"
+            : ""
+    }`}
+    onClick={() =>
+        setCurrentPage("inventory")
+    }
+>
 
-                            <span className="nav-icon">
-                                ▥
-                            </span>
+    <span className="nav-icon">
+        ▥
+    </span>
 
-                            <span>
-                                Inventory
-                            </span>
+    <span>
+        Inventory
+    </span>
 
-                        </a>
+</button>
 
                     </div>
 
@@ -320,20 +327,27 @@ if (!user) {
                         </a>
 
 
-                        <a
-                            href="#"
-                            className="nav-item"
-                        >
+                       <button
+    className={`nav-item ${
+        currentPage === "reports"
+            ? "active"
+            : ""
+    }`}
+    onClick={() =>
+        setCurrentPage("reports")
+    }
+>
 
-                            <span className="nav-icon">
-                                ▥
-                            </span>
+    <span className="nav-icon">
+        ▤
+    </span>
 
-                            <span>
-                                Reports
-                            </span>
+    <span>
+        Reports
+    </span>
 
-                        </a>
+</button>
+
 
                     </div>
 
@@ -394,12 +408,13 @@ if (!user) {
                                 ? "Purchases"
                                 : currentPage === "sales"
                                 ? "Sales"
+                                : currentPage === "inventory"
+                                ? "Inventory"
                                 : "Dashboard"
 
                                                 
                                 }
                             </h2>
-
                             <p>
                                 {currentPage === "dashboard"
                                     ? "Overview of your inventory"
@@ -512,6 +527,9 @@ if (!user) {
                         )}
                         {currentPage === "sales" && (
                             <Sales />
+                        )}
+                        {currentPage === "inventory" && (
+                            <Inventory />
                         )}
 
                     </div>

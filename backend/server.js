@@ -8,6 +8,7 @@ const salesRoutes = require("./routes/salesRoutes");
 const categoryRoutes = require("./routes/categoryRoutes");
 const supplierRoutes = require("./routes/supplierRoutes");
 const authRoutes = require("./routes/authRoutes");
+const inventoryRoutes = require("./routes/inventoryRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -50,6 +51,7 @@ app.use("/api/sales", salesRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/suppliers", supplierRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/inventory", inventoryRoutes);
 
 // Start server
 app.listen(PORT, () => {
