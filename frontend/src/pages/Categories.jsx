@@ -16,6 +16,12 @@ function Categories() {
 
     const [deleteError, setDeleteError] = useState("");
 
+    // ==========================================
+    // SEARCH
+    // ==========================================
+
+    const [searchTerm, setSearchTerm] = useState("");
+
 
     // ==========================================
     // MODAL
@@ -377,7 +383,21 @@ function Categories() {
 
     };
 
+    // ==========================================
+    // FILTER CATEGORIES
+    // ==========================================
 
+    const filteredCategories =
+        categories.filter((category) => {
+
+            const search =
+                searchTerm.toLowerCase();
+
+            return category.category_name
+                ?.toLowerCase()
+                .includes(search);
+
+        });
     // ==========================================
     // RENDER
     // ==========================================
@@ -414,7 +434,35 @@ function Categories() {
 
             </div>
 
+            {/* ==========================================
+                SEARCH
+            ========================================== */}
 
+            <div className="products-filters">
+
+                <div className="search-wrapper">
+
+                    <span className="search-icon">
+                        🔍
+                    </span>
+
+                    <input
+                        type="text"
+                        placeholder="Search categories..."
+                        className="search-input"
+
+                        value={searchTerm}
+
+                        onChange={(event) =>
+                            setSearchTerm(
+                                event.target.value
+                            )
+                        }
+                    />
+
+                </div>
+
+            </div>
             {/* ==========================================
                 CATEGORIES CARD
             ========================================== */}
@@ -436,19 +484,19 @@ function Categories() {
                     </div>
 
 
-                    <span className="category-count">
+                    <span className="product-count">
 
-                        {categories.length}
+    {filteredCategories.length}
 
-                        {" "}
+    {" "}
 
-                        {
-                            categories.length === 1
-                                ? "Category"
-                                : "Categories"
-                        }
+    {
+        filteredCategories.length === 1
+            ? "Category"
+            : "Categories"
+    }
 
-                    </span>
+</span>
 
                 </div>
 
@@ -526,22 +574,26 @@ function Categories() {
 
                             <tbody>
 
-                                {categories.length === 0 ? (
+                              {filteredCategories.length === 0 ? (
 
                                     <tr>
 
                                         <td
                                             colSpan="3"
-                                            className="empty-category"
+                                            className="empty-product"
                                         >
 
                                             <strong>
-                                                No categories found
-                                            </strong>
+    No categories found
+</strong>
 
-                                            <span>
-                                                Add a category to get started.
-                                            </span>
+<span>
+    {
+        searchTerm
+            ? "Try changing your search."
+            : "Add a category to get started."
+    }
+</span>
 
                                         </td>
 
@@ -549,7 +601,7 @@ function Categories() {
 
                                 ) : (
 
-                                    categories.map(
+                                    filteredCategories.map(
                                         (category) => (
 
                                             <tr

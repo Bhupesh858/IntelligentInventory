@@ -8,6 +8,7 @@ import Categories from "./pages/Categories";
 import Suppliers from "./pages/Suppliers";
 import Staff from "./pages/Staff";
 import Purchases from "./pages/Purchases";
+import Sales from "./pages/Sales";
 
 
 function App() {
@@ -225,20 +226,24 @@ if (!user) {
                         </button>
 
 
-                        <a
-                            href="#"
-                            className="nav-item"
+                        <button 
+                        className={`nav-item ${
+                            currentPage === "sales" ? "active" : ""
+                        }`}
+                        onClick={() =>
+                            setCurrentPage("sales")
+                            }
                         >
 
-                            <span className="nav-icon">
-                                ↑
-                            </span>
+    <span className="nav-icon">
+        ↑
+    </span>
 
-                            <span>
-                                Sales
-                            </span>
+    <span>
+        Sales
+    </span>
 
-                        </a>
+</button>
 
 
                         <a
@@ -387,7 +392,10 @@ if (!user) {
                                 ? "Staff Management"
                                 : currentPage === "purchases"
                                 ? "Purchases"
+                                : currentPage === "sales"
+                                ? "Sales"
                                 : "Dashboard"
+
                                                 
                                 }
                             </h2>
@@ -501,6 +509,9 @@ if (!user) {
                         )}
                         {currentPage === "purchases" && (
                             <Purchases />
+                        )}
+                        {currentPage === "sales" && (
+                            <Sales />
                         )}
 
                     </div>

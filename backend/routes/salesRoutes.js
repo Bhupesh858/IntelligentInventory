@@ -10,13 +10,14 @@ const db = require("../db");
 router.get("/", async (req, res) => {
     try {
         const [sales] = await db.query(`
-            SELECT
-                sa.sale_id,
-                p.product_name,
-                sa.quantity,
-                sa.sale_price,
-                sa.sale_date
-            FROM sales sa
+            SELECT 
+            sa.sale_id,
+            sa.product_id,
+            p.product_name,
+            sa.quantity,
+            sa.sale_price,
+            sa.sale_date
+        FROM sales sa
             LEFT JOIN products p
                 ON sa.product_id = p.product_id
             ORDER BY sa.sale_id DESC

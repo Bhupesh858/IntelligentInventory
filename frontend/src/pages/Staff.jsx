@@ -16,6 +16,14 @@ function Staff() {
 
     const [addingStaff, setAddingStaff] = useState(false);
 
+// ==========================================
+// FILTERS
+// ==========================================
+
+const [searchTerm, setSearchTerm] = useState("");
+
+const [statusFilter, setStatusFilter] = useState("");
+
 
     // ==========================================
     // FETCH STAFF
@@ -229,6 +237,44 @@ function Staff() {
         fetchStaff();
 
     }, []);
+    // ==========================================
+// FILTER STAFF
+// ==========================================
+
+const filteredStaff = staff.filter((member) => {
+
+    const search = searchTerm.toLowerCase();
+
+    const matchesSearch =
+        member.name
+            ?.toLowerCase()
+            .includes(search)
+
+        ||
+
+        member.email
+            ?.toLowerCase()
+            .includes(search);
+
+
+    const matchesStatus =
+        statusFilter === "" ||
+
+        (statusFilter === "active" &&
+            member.is_active)
+
+        ||
+
+        (statusFilter === "inactive" &&
+            !member.is_active);
+
+
+    return (
+        matchesSearch &&
+        matchesStatus
+    );
+
+});
 
 
     return (
@@ -283,6 +329,55 @@ function Staff() {
                 STAFF LIST
             ========================================== */}
 
+{/* ==========================================
+    FILTERS
+========================================== */}
+
+<div className="products-filters">
+
+    <div className="search-wrapper">
+
+        <span className="search-icon">
+            🔍
+        </span>
+
+        <input
+            type="text"
+            placeholder="Search staff..."
+            className="search-input"
+            value={searchTerm}
+            onChange={(event) =>
+                setSearchTerm(event.target.value)
+            }
+        />
+
+    </div>
+
+
+    <select
+        className="filter-select"
+        value={statusFilter}
+        onChange={(event) =>
+            setStatusFilter(event.target.value)
+        }
+    >
+
+        <option value="">
+            All Status
+        </option>
+
+        <option value="active">
+            Active
+        </option>
+
+        <option value="inactive">
+            Inactive
+        </option>
+
+    </select>
+
+</div>
+
             {loading ? (
 
                 <div className="staff-loading">
@@ -312,7 +407,37 @@ function Staff() {
 
                 <div className="staff-table-card">
 
-                    <table className="staff-table">
+    <div className="staff-card-header">
+
+        <div>
+
+            <h2>
+                Staff Members
+            </h2>
+
+            <p>
+                View and manage staff members with system access.
+            </p>
+
+        </div>
+
+        <span className="product-count">
+
+           {filteredStaff.length}
+
+            {" "}
+
+            {
+                staff.length === 1
+                    ? "Staff Member"
+                    : "Staff Members"
+            }
+
+        </span>
+
+    </div>
+
+    <table className="staff-table">
 
                         <thead>
 
@@ -344,83 +469,111 @@ function Staff() {
 
                         <tbody>
 
-                            {staff.map((member) => (
+    {filteredStaff.length === 0 ? (
 
-                                <tr key={member.user_id}>
+        <tr>
 
-                                    <td>
+            <td
+                colSpan="5"
+                className="empty-product"
+            >
 
-                                        <div className="staff-name">
+                <strong>
+                    No staff members found
+                </strong>
 
-                                            <div className="staff-avatar">
-                                                {member.name
-                                                    ?.charAt(0)
-                                                    ?.toUpperCase()}
-                                            </div>
+                <span>
+                    Try changing your search or status filter.
+                </span>
 
-                                            <strong>
-                                                {member.name}
-                                            </strong>
+            </td>
 
-                                        </div>
+        </tr>
 
-                                    </td>
+    ) : (
 
-                                    <td>
-                                        {member.email}
-                                    </td>
+        filteredStaff.map((member) => (
 
-                                    <td>
+            <tr key={member.user_id}>
 
-                                        <span className="staff-role">
-                                            Staff
-                                        </span>
+                <td>
 
-                                    </td>
+                    <div className="staff-name">
 
-                                    <td>
+                        <div className="staff-avatar">
+                            {member.name
+                                ?.charAt(0)
+                                ?.toUpperCase()}
+                        </div>
 
-                                        <span
-                                            className={
-                                                member.is_active
-                                                    ? "staff-status active"
-                                                    : "staff-status inactive"
-                                            }
-                                        >
-                                            {member.is_active
-                                                ? "Active"
-                                                : "Inactive"}
-                                        </span>
+                        <strong>
+                            {member.name}
+                        </strong>
 
-                                    </td>
+                    </div>
 
-                                    <td>
+                </td>
 
-                                        <button
-                                            className={
-                                                member.is_active
-                                                    ? "staff-action-button deactivate"
-                                                    : "staff-action-button activate"
-                                            }
-                                            onClick={() =>
-                                                toggleStaffStatus(
-                                                    member.user_id
-                                                )
-                                            }
-                                        >
-                                            {member.is_active
-                                                ? "Deactivate"
-                                                : "Activate"}
-                                        </button>
 
-                                    </td>
+                <td>
+                    {member.email}
+                </td>
 
-                                </tr>
 
-                            ))}
+                <td>
 
-                        </tbody>
+                    <span className="staff-role">
+                        Staff
+                    </span>
 
+                </td>
+
+
+                <td>
+
+                    <span
+                        className={
+                            member.is_active
+                                ? "staff-status active"
+                                : "staff-status inactive"
+                        }
+                    >
+                        {member.is_active
+                            ? "Active"
+                            : "Inactive"}
+                    </span>
+
+                </td>
+
+
+                <td>
+
+                    <button
+                        className={
+                            member.is_active
+                                ? "staff-action-button deactivate"
+                                : "staff-action-button activate"
+                        }
+                        onClick={() =>
+                            toggleStaffStatus(
+                                member.user_id
+                            )
+                        }
+                    >
+                        {member.is_active
+                            ? "Deactivate"
+                            : "Activate"}
+                    </button>
+
+                </td>
+
+            </tr>
+
+        ))
+
+    )}
+
+</tbody>
                     </table>
 
                 </div>

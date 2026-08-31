@@ -18,6 +18,16 @@ function Purchases() {
     const [purchaseLoading, setPurchaseLoading] = useState(false);
     const [purchaseError, setPurchaseError] = useState("");
 
+// ==========================================
+// SEARCH & FILTERS
+// ==========================================
+
+const [searchTerm, setSearchTerm] = useState("");
+
+const [dateFilter, setDateFilter] = useState("");
+
+const [supplierFilter, setSupplierFilter] = useState("");
+
     // ==========================================
     // MODAL STATES
     // ==========================================
@@ -768,7 +778,74 @@ const handleDeletePurchase = async (purchaseId) => {
 
     };
 
+// ==========================================
+// FILTER PURCHASES
+// ==========================================
 
+const filteredPurchases = purchases.filter((purchase) => {
+
+    const search = searchTerm.toLowerCase();
+
+    const matchesSearch =
+        purchase.product_name
+            ?.toLowerCase()
+            .includes(search)
+
+        ||
+
+        purchase.supplier_name
+            ?.toLowerCase()
+            .includes(search);
+
+
+    const matchesSupplier =
+        supplierFilter === "" ||
+        String(purchase.supplier_id) ===
+        String(supplierFilter);
+
+
+    // ==========================================
+    // DATE FILTER
+    // ==========================================
+
+    let matchesDate = true;
+
+    if (dateFilter !== "") {
+
+        const purchaseDate = new Date(
+            purchase.purchase_date
+        );
+
+        const year =
+            purchaseDate.getFullYear();
+
+        const month =
+            String(
+                purchaseDate.getMonth() + 1
+            ).padStart(2, "0");
+
+        const day =
+            String(
+                purchaseDate.getDate()
+            ).padStart(2, "0");
+
+        const formattedPurchaseDate =
+            `${year}-${month}-${day}`;
+
+
+        matchesDate =
+            formattedPurchaseDate === dateFilter;
+
+    }
+
+
+    return (
+        matchesSearch &&
+        matchesSupplier &&
+        matchesDate
+    );
+
+});
     // ==========================================
     // RENDER
     // ==========================================
@@ -781,30 +858,102 @@ const handleDeletePurchase = async (purchaseId) => {
                 PAGE HEADER
             ========================================== */}
 
-            <div className="purchases-page-header">
+    <div className="purchases-page-header">
 
-                <div>
+    <div>
 
-                    <h1>
-                        Purchase Management
-                    </h1>
+        <h1>
+            Purchase Management
+        </h1>
 
-                    <p>
-                        Record and manage incoming inventory stock.
-                    </p>
+        <p>
+            Record and manage incoming inventory stock.
+        </p>
 
-                </div>
+    </div>
 
-                <button
-                    className="app-button app-button-primary"
-                    onClick={openPurchaseModal}
-                >
-                    + Add Purchase
-                </button>
+    <button
+        className="app-button app-button-primary"
+        onClick={openPurchaseModal}
+    >
+        + Add Purchase
+    </button>
 
-            </div>
+</div>
+
+{/* ==========================================
+    SEARCH + FILTERS
+========================================== */}
+
+<div className="products-filters">
+
+    {/* SEARCH */}
+
+    <div className="search-wrapper">
+
+        <span className="search-icon">
+            🔍
+        </span>
+
+        <input
+            type="text"
+            placeholder="Search purchases..."
+            className="search-input"
+            value={searchTerm}
+            onChange={(event) =>
+                setSearchTerm(event.target.value)
+            }
+        />
+
+    </div>
 
 
+    {/* DATE FILTER */}
+
+    <div className="date-filter-wrapper">
+
+        
+
+        <input
+    type="date"
+    className="date-filter"
+    value={dateFilter}
+    onChange={(event) =>
+        setDateFilter(event.target.value)
+    }
+/>
+
+    </div>
+
+
+    {/* SUPPLIER FILTER */}
+
+    <select
+        className="filter-select"
+        value={supplierFilter}
+        onChange={(event) =>
+            setSupplierFilter(event.target.value)
+        }
+    >
+
+        <option value="">
+            All Suppliers
+        </option>
+
+        {suppliers.map((supplier) => (
+
+            <option
+                key={supplier.supplier_id}
+                value={supplier.supplier_id}
+            >
+                {supplier.supplier_name}
+            </option>
+
+        ))}
+
+    </select>
+
+</div>
             {/* ==========================================
                 ERROR
             ========================================== */}
@@ -853,15 +1002,49 @@ const handleDeletePurchase = async (purchaseId) => {
 
             ) : (
 
+                
+
                 /* ==========================================
                    PURCHASE TABLE
                 ========================================== */
 
                 <div className="purchase-table-card">
 
-                    <table className="purchase-table">
+    <div className="purchase-card-header">
 
-                        <thead>
+        <div>
+
+            <h2>
+                Purchase History
+            </h2>
+
+            <p>
+                View and manage all purchase records.
+            </p>
+
+        </div>
+
+        <span className="product-count">
+
+            {filteredPurchases.length}
+
+            {" "}
+
+            {
+                purchases.length === 1
+                    ? "Purchase"
+                    : "Purchases"
+            }
+
+        </span>
+
+    </div>
+
+  
+
+    <table className="purchase-table">
+
+        <thead>
 
                             <tr>
 
@@ -893,68 +1076,96 @@ const handleDeletePurchase = async (purchaseId) => {
 
                         </thead>
 
-                        <tbody>
+                       <tbody>
 
-                            {purchases.map((purchase) => (
+    {filteredPurchases.length === 0 ? (
 
-                                <tr
-                                    key={purchase.purchase_id}
-                                >
+        <tr>
 
-                                    <td>
+            <td
+                colSpan="6"
+                className="empty-product"
+            >
 
-                                        <strong>
-                                            {purchase.product_name}
-                                        </strong>
+                <strong>
+                    No purchases found
+                </strong>
 
-                                    </td>
+                <span>
+                    Try changing your search.
+                </span>
 
-                                    <td>
-                                        {purchase.supplier_name}
-                                    </td>
+            </td>
 
-                                    <td>
-                                        {purchase.quantity}
-                                    </td>
+        </tr>
 
-                                    <td>
-                                        ₹
-                                        {Number(
-                                            purchase.purchase_price
-                                        ).toFixed(2)}
-                                    </td>
+    ) : (
 
-                                    <td>
-                                        {purchase.purchase_date
-                                            ? new Date(
-                                                purchase.purchase_date
-                                            ).toLocaleString()
-                                            : "-"
-                                        }
-                                    </td>
+        filteredPurchases.map((purchase) => (
 
-                                    <td style={{ display: "flex", gap: "10px" }}>
-    <button
-        className="app-button app-button-primary"
-        onClick={() => handleEditPurchase(purchase)}
-    >
-        Edit
-    </button>
+            <tr key={purchase.purchase_id}>
 
-    <button
-        className="app-button app-button-danger"
-        onClick={() => handleDeletePurchase(purchase.purchase_id)}
-    >
-        Delete
-    </button>
-</td>
+                <td>
+                    <strong>
+                        {purchase.product_name}
+                    </strong>
+                </td>
 
-                                </tr>
+                <td>
+                    {purchase.supplier_name}
+                </td>
 
-                            ))}
+                <td>
+                    {purchase.quantity}
+                </td>
 
-                        </tbody>
+                <td>
+                    ₹
+                    {Number(
+                        purchase.purchase_price
+                    ).toFixed(2)}
+                </td>
 
+                <td>
+                    {purchase.purchase_date
+                        ? new Date(
+                            purchase.purchase_date
+                        ).toLocaleString()
+                        : "-"
+                    }
+                </td>
+
+                <td style={{ display: "flex", gap: "10px" }}>
+
+                    <button
+                        className="app-button app-button-primary"
+                        onClick={() =>
+                            handleEditPurchase(purchase)
+                        }
+                    >
+                        Edit
+                    </button>
+
+                    <button
+                        className="app-button app-button-danger"
+                        onClick={() =>
+                            handleDeletePurchase(
+                                purchase.purchase_id
+                            )
+                        }
+                    >
+                        Delete
+                    </button>
+
+                </td>
+
+            </tr>
+
+        ))
+
+    )}
+
+</tbody>
                     </table>
 
                 </div>
