@@ -14,6 +14,7 @@ router.get("/", async (req, res) => {
                 p.product_id,
                 p.product_name,
                 c.category_name,
+                p.supplier_id,
                 s.supplier_name,
                 p.price,
                 p.current_stock,

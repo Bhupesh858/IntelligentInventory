@@ -7,6 +7,7 @@ import Products from "./pages/Products";
 import Categories from "./pages/Categories";
 import Suppliers from "./pages/Suppliers";
 import Staff from "./pages/Staff";
+import Purchases from "./pages/Purchases";
 
 
 function App() {
@@ -209,20 +210,19 @@ if (!user) {
                         </p>
 
 
-                        <a
-                            href="#"
-                            className="nav-item"
-                        >
-
-                            <span className="nav-icon">
-                                ↓
-                            </span>
-
-                            <span>
-                                Purchases
-                            </span>
-
-                        </a>
+                       <button
+                       className={`nav-item ${
+                        currentPage === "purchases" ? "active" : ""
+                    }`}
+                     onClick={() => setCurrentPage("purchases")}
+                     >
+                        <span className="nav-icon">
+                            🛒
+                        </span>
+                        <span>
+                            Purchases
+                        </span>
+                        </button>
 
 
                         <a
@@ -385,6 +385,8 @@ if (!user) {
                                 ? "Suppliers"
                                 : currentPage === "staff"
                                 ? "Staff Management"
+                                : currentPage === "purchases"
+                                ? "Purchases"
                                 : "Dashboard"
                                                 
                                 }
@@ -496,6 +498,9 @@ if (!user) {
                         )}
                         {currentPage === "staff" && user?.role === "admin" && (
                             <Staff />
+                        )}
+                        {currentPage === "purchases" && (
+                            <Purchases />
                         )}
 
                     </div>

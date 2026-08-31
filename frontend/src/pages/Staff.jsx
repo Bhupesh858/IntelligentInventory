@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
+import Button from "../components/Button";
 
 function Staff() {
 
     const [staff, setStaff] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [formError, setFormError] = useState("");
 
     const [showAddModal, setShowAddModal] = useState(false);
 
@@ -81,13 +83,13 @@ function Staff() {
 
         event.preventDefault();
 
-        setError("");
+        setFormError("");
 
         if (!name.trim() || !email.trim() || !password) {
 
-            setError(
-                "Name, email and password are required."
-            );
+            setFormError(
+    "Name, email and password are required."
+);
 
             return;
         }
@@ -137,6 +139,9 @@ function Staff() {
             setEmail("");
             setPassword("");
 
+            // Clear form error
+            setFormError("");
+            
             // Close modal
             setShowAddModal(false);
 
@@ -150,7 +155,7 @@ function Staff() {
                 error
             );
 
-            setError(error.message);
+            setFormError(error.message);
 
         } finally {
 
@@ -208,6 +213,7 @@ function Staff() {
             );
 
             setError(error.message);
+            setFormError("");
 
         }
 
@@ -248,16 +254,14 @@ function Staff() {
 
                 </div>
 
-                <button
-                    className="add-staff-button"
-                    onClick={() => {
-                        setError("");
-                        setShowAddModal(true);
-                    }}
-                >
-                    <span>+</span>
-                    Add Staff
-                </button>
+                <Button
+    onClick={() => {
+        setShowAddModal(true);
+        setFormError("");
+    }}
+>
+    + Add Staff
+</Button>
 
             </div>
 
@@ -435,6 +439,7 @@ function Staff() {
                     onClick={() => {
                         if (!addingStaff) {
                             setShowAddModal(false);
+                            setFormError("");
                         }
                     }}
                 >
@@ -462,9 +467,10 @@ function Staff() {
 
                             <button
                                 className="staff-modal-close"
-                                onClick={() =>
-                                    setShowAddModal(false)
-                                }
+                                onClick={() => {
+                                    setShowAddModal(false);
+                                    setFormError("");
+                                }}
                                 disabled={addingStaff}
                             >
                                 ×
@@ -477,6 +483,11 @@ function Staff() {
                             className="staff-modal-form"
                             onSubmit={handleAddStaff}
                         >
+                            {formError && (
+        <div className="form-error">
+            {formError}
+        </div>
+    )}
 
                             <div className="staff-form-group">
 
@@ -535,30 +546,34 @@ function Staff() {
                             </div>
 
 
-                            <div className="staff-modal-actions">
+                           {/* MODAL ACTIONS */}
 
-                                <button
-                                    type="button"
-                                    className="staff-cancel-button"
-                                    onClick={() =>
-                                        setShowAddModal(false)
-                                    }
-                                    disabled={addingStaff}
-                                >
-                                    Cancel
-                                </button>
+<div className="product-form-actions">
 
-                                <button
-                                    type="submit"
-                                    className="staff-save-button"
-                                    disabled={addingStaff}
-                                >
-                                    {addingStaff
-                                        ? "Creating..."
-                                        : "Create Staff"}
-                                </button>
+    <Button
+        type="button"
+        className="app-button app-button-secondary"
+        onClick={() => {
+    setShowAddModal(false);
+    setFormError("");
+}}
+        disabled={addingStaff}
+    >
+        Cancel
+    </Button>
 
-                            </div>
+    <Button
+        type="submit"
+        className="app-button app-button-primary"
+        disabled={addingStaff}
+    >
+        {addingStaff
+            ? "Creating..."
+            : "Create Staff"
+        }
+    </Button>
+
+</div>
 
                         </form>
 

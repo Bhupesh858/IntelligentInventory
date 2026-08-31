@@ -1438,7 +1438,7 @@ const handleAddProduct = async (event) => {
 
         <button
             type="button"
-            className="inline-add-button"
+            className="app-button app-button-secondary"
             onClick={() => {
 
                 setShowCategoryForm(
@@ -1490,7 +1490,7 @@ const handleAddProduct = async (event) => {
 
         <button
             type="button"
-            className="inline-add-button"
+            className="app-button app-button-secondary"
             onClick={() => {
 
                 setShowSupplierForm(
@@ -1577,30 +1577,32 @@ const handleAddProduct = async (event) => {
             </div>
 
 
-            <div className="inline-form-actions">
+            <div className="product-form-actions">
 
-                <Button
-                    type="button"
-                    onClick={() => {
-                        setShowCategoryForm(false);
-                        setInlineFormError("");
-                    }}
-                >
-                    Cancel
-                </Button>
+    <Button
+        type="button"
+        className="app-button app-button-secondary"
+        onClick={() => {
+            setShowCategoryForm(false);
+            setInlineFormError("");
+        }}
+        disabled={savingCategory}
+    >
+        Cancel
+    </Button>
 
+    <Button
+        type="button"
+        className="app-button app-button-primary"
+        disabled={savingCategory}
+        onClick={handleAddCategory}
+    >
+        {savingCategory
+            ? "Adding..."
+            : "Add Category"}
+    </Button>
 
-                <Button
-                    type="button"
-                    disabled={savingCategory}
-                    onClick={handleAddCategory}
-                >
-                    {savingCategory
-                        ? "Adding..."
-                        : "Add Category"}
-                </Button>
-
-            </div>
+</div>
 
         </div>
 

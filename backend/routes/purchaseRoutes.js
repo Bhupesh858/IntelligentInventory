@@ -11,12 +11,15 @@ router.get("/", async (req, res) => {
     try {
         const [purchases] = await db.query(`
             SELECT
-                pu.purchase_id,
-                p.product_name,
-                s.supplier_name,
-                pu.quantity,
-                pu.purchase_price,
-                pu.purchase_date
+            pu.purchase_id,
+            pu.product_id,
+            p.product_name,
+            pu.supplier_id,
+            s.supplier_name,
+            pu.quantity,
+            pu.purchase_price,
+            pu.purchase_date
+            
             FROM purchases pu
             LEFT JOIN products p
                 ON pu.product_id = p.product_id
@@ -52,7 +55,8 @@ router.post("/", async (req, res) => {
             product_id,
             supplier_id,
             quantity,
-            purchase_price
+            purchase_price,
+            purchase_date
         } = req.body;
 
         // Validate required fields
@@ -115,13 +119,14 @@ router.post("/", async (req, res) => {
                 purchase_price,
                 purchase_date
             )
-            VALUES (?, ?, ?, ?, NOW())
+            VALUES (?, ?, ?, ?, ?)
         `, [
-            product_id,
-            supplier_id,
-            quantity,
-            purchase_price
-        ]);
+    product_id,
+    supplier_id,
+    quantity,
+    purchase_price,
+    purchase_date
+]);
 
         // Increase product stock
         await connection.query(`
