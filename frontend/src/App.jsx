@@ -10,6 +10,7 @@ import Staff from "./pages/Staff";
 import Purchases from "./pages/Purchases";
 import Sales from "./pages/Sales";
 import Inventory from "./pages/Inventory";
+import Dashboard from "./pages/Dashboard";
 
 
 function App() {
@@ -486,26 +487,11 @@ if (!user) {
                 <main className="content">
 
                     <div className="content-container">
-
-
+                        
                         {currentPage === "dashboard" && (
-
-                            <div className="welcome-section">
-
-                                <h1>
-                                    Welcome to Intelligent Inventory
-                                </h1>
-
-                                <p>
-                                    Manage your products, stock, sales,
-                                    purchases and demand forecasts from one place.
-                                </p>
-
-                            </div>
-
+                            <Dashboard />
                         )}
-
-
+                        
                         {currentPage === "products" && (
                             <Products />
                         )}

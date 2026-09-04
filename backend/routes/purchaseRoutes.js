@@ -17,8 +17,8 @@ router.get("/", async (req, res) => {
             pu.supplier_id,
             s.supplier_name,
             pu.quantity,
-            pu.purchase_price,
-            pu.purchase_date
+           pu.purchase_price,
+           DATE_FORMAT(pu.purchase_date, '%Y-%m-%d') AS purchase_date
             
             FROM purchases pu
             LEFT JOIN products p
@@ -193,7 +193,7 @@ router.get("/:id", async (req, res) => {
                 s.supplier_name,
                 pu.quantity,
                 pu.purchase_price,
-                pu.purchase_date
+                DATE_FORMAT(pu.purchase_date, '%Y-%m-%d') AS purchase_date
             FROM purchases pu
             LEFT JOIN products p
                 ON pu.product_id = p.product_id
@@ -238,7 +238,8 @@ router.put("/:id", async (req, res) => {
             product_id,
             supplier_id,
             quantity,
-            purchase_price
+            purchase_price,
+            purchase_date
         } = req.body;
 
         // Validate required fields
@@ -246,11 +247,15 @@ router.put("/:id", async (req, res) => {
             !product_id ||
             !supplier_id ||
             !quantity ||
-            purchase_price === undefined
+            purchase_price === undefined ||
+            !purchase_date
         ) {
+            connection.release();
+
             return res.status(400).json({
                 success: false,
-                message: "Product, supplier, quantity and purchase price are required."
+                message:
+                    "Product, supplier, quantity, purchase price and purchase date are required."
             });
         }
 
@@ -268,6 +273,8 @@ router.put("/:id", async (req, res) => {
 
         if (oldPurchases.length === 0) {
             await connection.rollback();
+            connection.release();
+
             return res.status(404).json({
                 success: false,
                 message: "Purchase not found."
@@ -284,6 +291,8 @@ router.put("/:id", async (req, res) => {
 
         if (products.length === 0) {
             await connection.rollback();
+            connection.release();
+
             return res.status(404).json({
                 success: false,
                 message: "Product not found."
@@ -298,6 +307,8 @@ router.put("/:id", async (req, res) => {
 
         if (suppliers.length === 0) {
             await connection.rollback();
+            connection.release();
+
             return res.status(404).json({
                 success: false,
                 message: "Supplier not found."
@@ -350,13 +361,15 @@ router.put("/:id", async (req, res) => {
                 product_id = ?,
                 supplier_id = ?,
                 quantity = ?,
-                purchase_price = ?
+                purchase_price = ?,
+                purchase_date = ?
             WHERE purchase_id = ?
         `, [
             product_id,
             supplier_id,
             quantity,
             purchase_price,
+            purchase_date,
             purchaseId
         ]);
 
@@ -374,7 +387,10 @@ router.put("/:id", async (req, res) => {
         await connection.rollback();
         connection.release();
 
-        console.error("Error updating purchase:", error.message);
+        console.error(
+            "Error updating purchase:",
+            error.message
+        );
 
         res.status(500).json({
             success: false,

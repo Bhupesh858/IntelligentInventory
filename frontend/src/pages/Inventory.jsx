@@ -41,7 +41,8 @@ const [deletingTransactionId, setDeletingTransactionId] = useState(null);
 const [transactionForm, setTransactionForm] = useState({
     product_id: "",
     transaction_type: "",
-    quantity: ""
+    quantity: "",
+    transaction_date: ""
 });
 
 
@@ -151,6 +152,12 @@ const validateTransaction = () => {
 
     }
 
+    if (!transactionForm.transaction_date) {
+
+    setModalError("Please select a transaction date.");
+    return false;
+    }
+
     const quantity = Number(transactionForm.quantity);
 
     if (
@@ -218,12 +225,14 @@ const handleAddTransaction = async () => {
                 },
 
                 body: JSON.stringify({
-                    product_id: transactionForm.product_id,
-                    transaction_type:
-                        transactionForm.transaction_type,
-                    quantity:
-                        Number(transactionForm.quantity)
-                })
+    product_id: transactionForm.product_id,
+    transaction_type:
+        transactionForm.transaction_type,
+    quantity:
+        Number(transactionForm.quantity),
+    transaction_date:
+        transactionForm.transaction_date
+})
             }
         );
 
@@ -257,7 +266,7 @@ const handleAddTransaction = async () => {
             error
         );
 
-        setError(error.message);
+        setModalError(error.message);
 
     }
 
@@ -293,14 +302,19 @@ const handleEditTransaction = async (transactionId) => {
         setEditingTransactionId(transactionId);
 
         setTransactionForm({
-            product_id: String(transaction.product_id),
+    product_id: String(transaction.product_id),
 
-            transaction_type:
-                transaction.transaction_type || "",
+    transaction_type:
+        transaction.transaction_type || "",
 
-            quantity:
-                String(transaction.quantity)
-        });
+    quantity:
+        String(transaction.quantity),
+
+    transaction_date:
+        transaction.transaction_date
+            ? String(transaction.transaction_date).slice(0, 10)
+            : ""
+});
 
         setShowTransactionModal(true);
 
@@ -336,13 +350,15 @@ const handleUpdateTransaction = async () => {
                     "Content-Type": "application/json"
                 },
 
-                body: JSON.stringify({
-                    product_id: transactionForm.product_id,
-                    transaction_type:
-                        transactionForm.transaction_type,
-                    quantity:
-                        Number(transactionForm.quantity)
-                })
+               body: JSON.stringify({
+    product_id: transactionForm.product_id,
+    transaction_type:
+        transactionForm.transaction_type,
+    quantity:
+        Number(transactionForm.quantity),
+    transaction_date:
+        transactionForm.transaction_date
+})
             }
         );
 
@@ -470,10 +486,8 @@ const filteredTransactions = transactions.filter((transaction) => {
 
     // DATE FILTER
     const matchesDate =
-        dateFilter === "" ||
-        new Date(transaction.transaction_date)
-            .toISOString()
-            .split("T")[0] === dateFilter;
+    dateFilter === "" ||
+    transaction.transaction_date === dateFilter;
 
     return (
         matchesSearch &&
@@ -629,10 +643,11 @@ const filteredTransactions = transactions.filter((transaction) => {
         setModalError("");
 
         setTransactionForm({
-            product_id: "",
-            transaction_type: "",
-            quantity: ""
-        });
+    product_id: "",
+    transaction_type: "",
+    quantity: "",
+    transaction_date: ""
+});
 
         setShowTransactionModal(true);
     }}
@@ -769,9 +784,9 @@ const filteredTransactions = transactions.filter((transaction) => {
 
 
                                             <td>
-                                                {new Date(
-                                                    transaction.transaction_date
-                                                ).toLocaleString()}
+                                                {transaction.transaction_date
+                                                ? transaction.transaction_date
+                                                : "-"}
                                             </td>
 
                                             <td className="table-actions">
@@ -962,39 +977,52 @@ const filteredTransactions = transactions.filter((transaction) => {
                     </label>
 
                     <select
-                        id="transaction-type-modal"
-                        name="transaction-type-modal"
-                        value={transactionForm.transaction_type}
-                        onChange={(event) =>
-                            setTransactionForm({
-                                ...transactionForm,
-                                transaction_type:
-                                    event.target.value
-                            })
-                        }
-                    >
+    id="transaction-type-modal"
+    name="transaction-type-modal"
+    value={transactionForm.transaction_type}
+    onChange={(event) =>
+        setTransactionForm({
+            ...transactionForm,
+            transaction_type:
+                event.target.value
+        })
+    }
+>
+    {!editingTransactionId && (
+        <option value="">
+            Select Transaction Type
+        </option>
+    )}
 
-                        <option value="">
-                            Select Transaction Type
-                        </option>
+    {editingTransactionId &&
+        transactionForm.transaction_type === "" && (
+            <option value="">
+                Select Transaction Type
+            </option>
+        )}
 
-                        <option value="PURCHASE">
-                            Purchase
-                        </option>
+    {editingTransactionId &&
+        transactionForm.transaction_type === "PURCHASE" && (
+            <option value="PURCHASE">
+                Purchase
+            </option>
+        )}
 
-                        <option value="SALE">
-                            Sale
-                        </option>
+    {editingTransactionId &&
+        transactionForm.transaction_type === "SALE" && (
+            <option value="SALE">
+                Sale
+            </option>
+        )}
 
-                        <option value="ADJUSTMENT">
-                            Adjustment
-                        </option>
+    <option value="ADJUSTMENT">
+        Adjustment
+    </option>
 
-                        <option value="DAMAGE">
-                            Damage
-                        </option>
-
-                    </select>
+    <option value="DAMAGE">
+        Damage
+    </option>
+</select>
 
                 </div>
 
@@ -1041,6 +1069,28 @@ const filteredTransactions = transactions.filter((transaction) => {
 
 </div>
 
+{/* TRANSACTION DATE */}
+
+<div className="form-group">
+
+    <label htmlFor="transaction-date-modal">
+        Transaction Date
+    </label>
+
+    <input
+        type="date"
+        id="transaction-date-modal"
+        name="transaction-date-modal"
+        value={transactionForm.transaction_date}
+        onChange={(event) =>
+            setTransactionForm({
+                ...transactionForm,
+                transaction_date: event.target.value
+            })
+        }
+    />
+
+</div>
                 {/* BUTTONS */}
 
                 <div className="product-form-actions">
@@ -1063,10 +1113,12 @@ const filteredTransactions = transactions.filter((transaction) => {
 
 
                     <Button
-                        type="submit"
-                    >
-                        Save Transaction
-                    </Button>
+    type="submit"
+>
+    {editingTransactionId
+        ? "Update Transaction"
+        : "Add Transaction"}
+</Button>
 
                 </div>
 

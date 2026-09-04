@@ -74,7 +74,7 @@ router.get("/transactions", async (req, res) => {
                 p.product_name,
                 it.transaction_type,
                 it.quantity,
-                it.transaction_date
+                DATE_FORMAT(it.transaction_date, '%Y-%m-%d') AS transaction_date
 
             FROM inventory_transactions it
 
@@ -123,7 +123,7 @@ router.get("/transactions/:id", async (req, res) => {
                 p.product_name,
                 it.transaction_type,
                 it.quantity,
-                it.transaction_date
+                DATE_FORMAT(it.transaction_date, '%Y-%m-%d') AS transaction_date
 
             FROM inventory_transactions it
 
@@ -186,22 +186,23 @@ router.post("/transactions", async (req, res) => {
     try {
 
         const {
-            product_id,
-            transaction_type,
-            quantity
-        } = req.body;
-
+    product_id,
+    transaction_type,
+    quantity,
+    transaction_date
+} = req.body;
 
         // ==========================================
         // VALIDATION
         // ==========================================
 
         if (
-            !product_id ||
-            !transaction_type ||
-            quantity === undefined ||
-            quantity === null
-        ) {
+    !product_id ||
+    !transaction_type ||
+    quantity === undefined ||
+    quantity === null ||
+    !transaction_date
+) {
 
             return res.status(400).json({
                 success: false,
@@ -214,12 +215,9 @@ router.post("/transactions", async (req, res) => {
         const transactionQuantity = Number(quantity);
 
 const allowedTypes = [
-    "PURCHASE",
-    "SALE",
     "ADJUSTMENT",
     "DAMAGE"
 ];
-
 if (!allowedTypes.includes(transaction_type)) {
 
     return res.status(400).json({
@@ -377,20 +375,22 @@ if (
         const [result] = await connection.query(
             `
             INSERT INTO inventory_transactions
-            (
-                product_id,
-                transaction_type,
-                quantity
-            )
-            VALUES (?, ?, ?)
+(
+    product_id,
+    transaction_type,
+    quantity,
+    transaction_date
+)
+VALUES (?, ?, ?, ?)
             `,
             [
-                product_id,
-                transaction_type,
-                transaction_type === "ADJUSTMENT"
-                    ? stockChange
-                    : transactionQuantity
-            ]
+    product_id,
+    transaction_type,
+    transaction_type === "ADJUSTMENT"
+        ? stockChange
+        : transactionQuantity,
+    transaction_date
+]
         );
 
 
@@ -466,11 +466,24 @@ router.put("/transactions/:id", async (req, res) => {
         const transactionId = req.params.id;
 
         const {
-            product_id,
-            transaction_type,
-            quantity
-        } = req.body;
+    product_id,
+    transaction_type,
+    quantity,
+    transaction_date
+} = req.body;
 
+if (
+    !product_id ||
+    !transaction_type ||
+    quantity === undefined ||
+    quantity === null ||
+    !transaction_date
+) {
+    return res.status(400).json({
+        success: false,
+        message: "Product, transaction type, quantity and transaction date are required."
+    });
+}
 
         const transactionQuantity = Number(quantity);
 
@@ -812,19 +825,21 @@ if (
             `
             UPDATE inventory_transactions
             SET
-                product_id = ?,
-                transaction_type = ?,
-                quantity = ?
+            product_id = ?,
+            transaction_type = ?,
+            quantity = ?,
+            transaction_date = ?
             WHERE transaction_id = ?
             `,
             [
-                product_id,
-                transaction_type,
-                transaction_type === "ADJUSTMENT"
-                    ? newStockChange
-                    : transactionQuantity,
-                transactionId
-            ]
+    product_id,
+    transaction_type,
+    transaction_type === "ADJUSTMENT"
+        ? newStockChange
+        : transactionQuantity,
+    transaction_date,
+    transactionId
+]
         );
 
 

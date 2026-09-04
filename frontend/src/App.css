@@ -3759,7 +3759,6 @@
 
 .purchase-table {
     width: 100%;
-
     border-collapse: collapse;
 }
 
@@ -3769,30 +3768,24 @@
 
 .purchase-table th {
     padding: 15px 18px;
-
-    background-color: #F8FAFC;
-
+    background-color: #f8fafc;
     border-bottom: 1px solid var(--color-border);
 
     color: var(--color-text-secondary);
-
     font-size: var(--font-size-xs);
-
-    font-weight: 700;
+    font-weight: 600;
 
     text-align: left;
-
     white-space: nowrap;
 }
 
 .purchase-table td {
-    padding: 17px 20px;
-
+    padding: 15px 18px;
     border-bottom: 1px solid #f1f5f9;
 
-    color: #4b5563;
-
-    font-size: 13px;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+    font-weight: 400;
 
     vertical-align: middle;
 }
@@ -3810,14 +3803,10 @@
 }
 
 .purchase-table td strong {
-    color: #111827;
-
-    font-size: 14px;
-
-    font-weight: 700;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
 }
-
-
 /* ==========================================
    PURCHASE ERROR
 ========================================== */
@@ -5348,4 +5337,162 @@
     font-weight: 400;
 
     line-height: 1.5;
+}
+
+/* ==========================================
+   DASHBOARD
+   ========================================== */
+
+.dashboard-page {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.dashboard-header {
+    margin-bottom: 24px;
+}
+
+.dashboard-header h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.dashboard-header p {
+    margin: 6px 0 0;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.dashboard-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.dashboard-kpi-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 22px;
+    min-height: 110px;
+    display: flex;
+    align-items: center;
+    transition: 0.2s ease;
+}
+
+.dashboard-kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+}
+
+.dashboard-kpi-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dashboard-kpi-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #6b7280;
+}
+
+.dashboard-kpi-value {
+    font-size: 26px;
+    font-weight: 700;
+    color: #111827;
+}
+
+.dashboard-health-card {
+    margin-top: 18px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 20px 22px;
+}
+
+.dashboard-health-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.dashboard-health-label {
+    font-size: 16px;
+    font-weight: 600;
+    color: #111827;
+}
+
+.dashboard-health-text {
+    margin: 5px 0 0;
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.dashboard-health-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: #111827;
+}
+
+.dashboard-health-bar {
+    width: 100%;
+    height: 8px;
+    margin-top: 16px;
+    background: #e5e7eb;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.dashboard-health-progress {
+    height: 100%;
+    border-radius: 999px;
+    background: #22c55e;
+    transition: width 0.3s ease;
+}
+
+/* ==========================================
+   DASHBOARD CHARTS
+   ========================================== */
+
+.dashboard-chart-card {
+    margin-top: 18px;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 22px;
+}
+
+.dashboard-chart-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.dashboard-chart-title {
+    display: block;
+    font-size: 16px;
+    font-weight: 600;
+    color: #111827;
+}
+
+.dashboard-chart-subtitle {
+    margin: 5px 0 0;
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.dashboard-chart-container {
+    width: 100%;
+    max-width: 100%;
+    height: 300px;
+    min-width: 0;
 }

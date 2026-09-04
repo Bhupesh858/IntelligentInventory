@@ -37,10 +37,11 @@ const [productFilter, setProductFilter] = useState("");
     // ==========================================
 
     const [saleForm, setSaleForm] = useState({
-        product_id: "",
-        quantity: "",
-        sale_price: ""
-    });
+    product_id: "",
+    quantity: "",
+    sale_price: "",
+    sale_date: ""
+});
 
     const [saleLoading, setSaleLoading] = useState(false);
 
@@ -272,27 +273,29 @@ const handleSaveSale = async (event) => {
                 },
 
                 body: JSON.stringify({
+    product_id:
+        Number(
+            saleForm.product_id
+        ),
 
-                    product_id:
-                        Number(
-                            saleForm.product_id
-                        ),
+    quantity:
+        Number(
+            saleForm.quantity
+        ),
 
-                    quantity:
-                        Number(
-                            saleForm.quantity
-                        ),
+    sale_price:
+        Number(
+            saleForm.sale_price
+        ),
 
-                    sale_price:
-                        Number(
-                            saleForm.sale_price
-                        )
+    sale_date:
+        saleForm.sale_date
+})
 
-                })
             }
         );
 
-
+console.log("SALE FORM DATA:", saleForm);
         const result =
             await response.json();
 
@@ -313,6 +316,15 @@ const handleSaveSale = async (event) => {
 
         }
 
+        if (!saleForm.sale_date) {
+
+    setSaleError(
+        "Please select a sale date."
+    );
+
+    return;
+}
+
 
         // ==========================================
         // REFRESH DATA
@@ -328,10 +340,11 @@ const handleSaveSale = async (event) => {
         // ==========================================
 
         setSaleForm({
-            product_id: "",
-            quantity: "",
-            sale_price: ""
-        });
+    product_id: "",
+    quantity: "",
+    sale_price: "",
+    sale_date: ""
+});
 
 
         setEditingSale(null);
@@ -369,11 +382,12 @@ const handleEditSale = (sale) => {
 
     setSaleError("");
 
-    setSaleForm({
-        product_id: String(sale.product_id),
-        quantity: String(sale.quantity),
-        sale_price: String(sale.sale_price)
-    });
+   setSaleForm({
+    product_id: String(sale.product_id),
+    quantity: String(sale.quantity),
+    sale_price: String(sale.sale_price),
+    sale_date: String(sale.sale_date).slice(0, 10)
+});
 
     setShowSaleModal(true);
 
@@ -442,11 +456,12 @@ const handleDeleteSale = async (saleId) => {
 
         setSaleError("");
 
-        setSaleForm({
-            product_id: "",
-            quantity: "",
-            sale_price: ""
-        });
+       setSaleForm({
+    product_id: "",
+    quantity: "",
+    sale_price: "",
+    sale_date: ""
+});
 
         setShowSaleModal(true);
 
@@ -470,11 +485,11 @@ const handleDeleteSale = async (saleId) => {
         setSaleError("");
 
         setSaleForm({
-            product_id: "",
-            quantity: "",
-            sale_price: ""
-        });
-
+    product_id: "",
+    quantity: "",
+    sale_price: "",
+    sale_date: ""
+});
     };
 
 
@@ -544,7 +559,7 @@ const handleDeleteSale = async (saleId) => {
 
                 <div className="sales-table-card">
 
-                    {/* ==========================================
+{/* ==========================================
     SEARCH & DATE FILTER
 ========================================== */}
 
@@ -749,12 +764,10 @@ const handleDeleteSale = async (saleId) => {
 
                                             <td>
 
-                                                {sale.sale_date
-                                                    ? new Date(
-                                                        sale.sale_date
-                                                    ).toLocaleString()
-                                                    : "-"
-                                                }
+                                               {sale.sale_date
+                                               ? sale.sale_date
+                                               : "-"
+                                               }
 
                                             </td>
 
@@ -971,6 +984,22 @@ const handleDeleteSale = async (saleId) => {
 
                             </div>
 
+{/* SALE DATE */}
+
+<div className="form-group">
+
+    <label>
+        Sale Date
+    </label>
+
+    <input
+        type="date"
+        name="sale_date"
+        value={saleForm.sale_date || ""}
+        onChange={handleSaleChange}
+    />
+
+</div>
 
                             {/* ACTIONS */}
 

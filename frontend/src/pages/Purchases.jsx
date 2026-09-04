@@ -46,7 +46,7 @@ const [supplierFilter, setSupplierFilter] = useState("");
         product_id: "",
         quantity: "",
         purchase_price: "",
-        purchase_date: new Date().toISOString().split("T")[0]
+        purchase_date: ""
     });
 
     // ==========================================
@@ -355,8 +355,7 @@ const handleAddPurchase = async (event) => {
             product_id: "",
             quantity: "",
             purchase_price: "",
-            purchase_date:
-                new Date().toISOString().split("T")[0]
+            purchase_date: ""
         });
 
         // Close modal
@@ -396,11 +395,9 @@ const handleEditPurchase = (purchase) => {
         product_id: String(purchase.product_id),
         quantity: String(purchase.quantity),
         purchase_price: String(purchase.purchase_price),
-        purchase_date: purchase.purchase_date
-            ? new Date(purchase.purchase_date)
-                .toISOString()
-                .split("T")[0]
-            : new Date().toISOString().split("T")[0]
+       purchase_date: purchase.purchase_date
+    ? String(purchase.purchase_date).slice(0, 10)
+    : ""
     });
 
     setShowPurchaseModal(true);
@@ -1128,10 +1125,8 @@ const filteredPurchases = purchases.filter((purchase) => {
 
                 <td>
                     {purchase.purchase_date
-                        ? new Date(
-                            purchase.purchase_date
-                        ).toLocaleString()
-                        : "-"
+                    ? purchase.purchase_date
+                    : "-"
                     }
                 </td>
 

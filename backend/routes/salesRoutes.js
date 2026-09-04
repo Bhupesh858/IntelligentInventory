@@ -16,7 +16,7 @@ router.get("/", async (req, res) => {
             p.product_name,
             sa.quantity,
             sa.sale_price,
-            sa.sale_date
+            DATE_FORMAT(sa.sale_date, '%Y-%m-%d') AS sale_date
         FROM sales sa
             LEFT JOIN products p
                 ON sa.product_id = p.product_id
@@ -46,17 +46,25 @@ router.post("/", async (req, res) => {
     const connection = await db.getConnection();
 
     try {
-        const {
-            product_id,
-            quantity,
-            sale_price
-        } = req.body;
+       const {
+    product_id,
+    quantity,
+    sale_price,
+    sale_date
+} = req.body;
+
+const saleDateTime = `${sale_date} 00:00:00`;
 
         // Validate required fields
-        if (!product_id || !quantity || sale_price === undefined) {
+        if (
+    !product_id ||
+    !quantity ||
+    sale_price === undefined ||
+    !sale_date
+) {
             return res.status(400).json({
                 success: false,
-                message: "Product, quantity and sale price are required."
+                message: "Product, quantity, sale price and sale date are required."
             });
         }
 
@@ -112,12 +120,13 @@ router.post("/", async (req, res) => {
                 sale_price,
                 sale_date
             )
-            VALUES (?, ?, ?, NOW())
-        `, [
-            product_id,
-            quantity,
-            sale_price
-        ]);
+            VALUES (?, ?, ?, ?)
+       `, [
+    product_id,
+    quantity,
+    sale_price,
+    saleDateTime
+]);
 
         // Decrease product stock
         await connection.query(`
@@ -163,7 +172,7 @@ router.post("/", async (req, res) => {
 
         res.status(500).json({
             success: false,
-            message: "Failed to record sale."
+             message: "Failed to record sale."
         });
     }
 });
@@ -222,15 +231,23 @@ router.put("/:id", async (req, res) => {
         const saleId = req.params.id;
 
         const {
-            product_id,
-            quantity,
-            sale_price
-        } = req.body;
+    product_id,
+    quantity,
+    sale_price,
+    sale_date
+} = req.body;
 
-        if (!product_id || !quantity || sale_price === undefined) {
+const saleDateTime = `${sale_date} 00:00:00`;
+
+        if (
+    !product_id ||
+    !quantity ||
+    sale_price === undefined ||
+    !sale_date
+) {
             return res.status(400).json({
                 success: false,
-                message: "Product, quantity and sale price are required."
+                message: "Product, quantity, sale price and sale date are required."
             });
         }
 
@@ -353,19 +370,21 @@ router.put("/:id", async (req, res) => {
         }
 
         // Update sale record
-        await connection.query(`
-            UPDATE sales
-            SET
-                product_id = ?,
-                quantity = ?,
-                sale_price = ?
-            WHERE sale_id = ?
-        `, [
-            product_id,
-            quantity,
-            sale_price,
-            saleId
-        ]);
+await connection.query(`
+    UPDATE sales
+    SET
+        product_id = ?,
+        quantity = ?,
+        sale_price = ?,
+        sale_date = ?
+    WHERE sale_id = ?
+`, [
+    product_id,
+    quantity,
+    sale_price,
+    saleDateTime,
+    saleId
+]);
 
         await connection.commit();
 
