@@ -479,15 +479,17 @@ const filteredTransactions = transactions.filter((transaction) => {
             ?.toLowerCase()
             .includes(searchTerm.toLowerCase());
 
-    // TRANSACTION TYPE FILTER
-    const matchesType =
-        transactionType === "" ||
-        transaction.transaction_type === transactionType;
 
     // DATE FILTER
     const matchesDate =
     dateFilter === "" ||
     transaction.transaction_date === dateFilter;
+
+    // TRANSACTION TYPE FILTER
+    const matchesType =
+        transactionType === "" ||
+        transaction.transaction_type === transactionType;
+
 
     return (
         matchesSearch &&
@@ -582,6 +584,21 @@ const filteredTransactions = transactions.filter((transaction) => {
 
     </div>
 
+    <div className="date-filter-wrapper">
+
+        <input
+            type="date"
+            id="transaction-date"
+            name="transaction-date"
+            className="date-filter"
+            value={dateFilter}
+            onChange={(event) =>
+                setDateFilter(event.target.value)
+            }
+        />
+
+    </div>
+
 
     <div className="transaction-type-wrapper">
 
@@ -618,23 +635,6 @@ const filteredTransactions = transactions.filter((transaction) => {
         </select>
 
     </div>
-
-
-    <div className="date-filter-wrapper">
-
-        <input
-            type="date"
-            id="transaction-date"
-            name="transaction-date"
-            className="date-filter"
-            value={dateFilter}
-            onChange={(event) =>
-                setDateFilter(event.target.value)
-            }
-        />
-
-    </div>
-
 
     <Button
     type="button"

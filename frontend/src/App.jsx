@@ -11,6 +11,7 @@ import Purchases from "./pages/Purchases";
 import Sales from "./pages/Sales";
 import Inventory from "./pages/Inventory";
 import Dashboard from "./pages/Dashboard";
+import Reports from "./pages/Reports";
 
 
 function App() {
@@ -411,6 +412,8 @@ if (!user) {
                                 ? "Sales"
                                 : currentPage === "inventory"
                                 ? "Inventory"
+                                : currentPage === "reports"
+                                ? "Reports"
                                 : "Dashboard"
 
                                                 
@@ -516,6 +519,9 @@ if (!user) {
                         )}
                         {currentPage === "inventory" && (
                             <Inventory />
+                        )}
+                        {currentPage === "reports" && (
+                            <Reports />
                         )}
 
                     </div>
