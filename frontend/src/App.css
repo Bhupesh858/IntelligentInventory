@@ -245,34 +245,6 @@
 
 
 /* ==========================================
-   NOTIFICATION
-   ========================================== */
-
-.notification-button {
-    width: 38px;
-    height: 38px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    border: 1px solid var(--color-border);
-
-    border-radius: var(--radius-md);
-
-    background-color: var(--color-surface);
-
-    font-size: 15px;
-
-    transition: background-color 0.2s ease;
-}
-
-.notification-button:hover {
-    background-color: var(--color-background);
-}
-
-
-/* ==========================================
    USER PROFILE
    ========================================== */
 
@@ -283,24 +255,49 @@
     gap: var(--space-3);
 }
 
-.user-avatar {
-    width: 36px;
-    height: 36px;
+/* ==========================================
+   HEADER USER AVATAR
+========================================== */
+
+
+    .user-avatar {
+    width: 44px;
+    height: 44px;
+
+    flex-shrink: 0;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
+    overflow: hidden;
+
     border-radius: 50%;
 
-    background-color: var(--color-info-light);
+    background-color: var(--color-background);
 
-    color: var(--color-accent);
+    color: var(--color-text-primary);
 
-    font-size: var(--font-size-sm);
+    font-size: 18px;
+    
+
+    border: 1px solid var(--color-border);
+
+    background-color: #dbeafe;
+    color: #1d4ed8;
     font-weight: 700;
 }
 
+.user-avatar img {
+    width: 100%;
+    height: 100%;
+
+    display: block;
+
+    object-fit: cover;
+
+    border-radius: 50%;
+}
 .user-info {
     display: flex;
     flex-direction: column;
@@ -7164,4 +7161,752 @@
 .sales-report-table th:nth-child(2),
 .sales-report-table td:nth-child(2) {
     text-align: center;
+}
+/* ==========================================
+   SETTINGS PAGE
+========================================== */
+
+.settings-page {
+    width: 100%;
+    max-width: 1200px;
+
+    margin: 0 auto;
+
+    padding-bottom: var(--space-8);
+}
+
+/* ==========================================
+   SETTINGS CARD
+========================================== */
+
+.settings-card {
+    width: 100%;
+
+    margin-bottom: var(--space-6);
+
+    padding: 20px 32px 0;
+
+    background: var(--color-surface);
+
+    border: 1px solid var(--color-border);
+
+    border-radius: 16px;
+
+    box-shadow:
+        0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+
+/* ==========================================
+   CARD HEADER
+========================================== */
+
+.settings-card-header {
+    margin-bottom: 14px;
+}
+
+.settings-card-header h2 {
+    margin: 0;
+
+    color: var(--color-text-primary);
+
+    font-size: 24px;
+    font-weight: 700;
+
+    line-height: 1.25;
+}
+
+.settings-card-header p {
+    margin: 5px 0 0;
+
+    color: var(--color-text-secondary);
+
+    font-size: var(--font-size-md);
+
+    line-height: 1.5;
+}
+
+
+/* ==========================================
+   PROFILE IMAGE
+========================================== */
+
+.settings-profile-image {
+    position: relative;
+
+    width: 96px;
+    height: 96px;
+
+    margin-bottom: 18px;
+}
+
+.settings-profile-image img,
+.settings-profile-placeholder {
+    width: 96px;
+    height: 96px;
+
+    display: block;
+
+    border-radius: 50%;
+
+    object-fit: cover;
+
+    border: 1px solid var(--color-border);
+}
+
+.settings-profile-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: #dbeafe;
+
+    color: #1d4ed8;
+
+    font-size: 32px;
+
+    font-weight: 700;
+}
+
+
+/* ==========================================
+   PROFILE IMAGE EDIT BUTTON
+========================================== */
+
+.settings-profile-edit-button {
+    position: absolute;
+
+    right: -4px;
+    bottom: -4px;
+
+    width: 30px;
+    height: 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    border: 1px solid var(--color-border);
+
+    border-radius: 50%;
+
+    background-color: #25282d;
+
+    color: #d1d5db;
+
+    cursor: pointer;
+
+    transition:
+        color 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+.settings-profile-edit-button:hover {
+    color: #3b82f6;
+
+    border-color: rgba(59, 130, 246, 0.65);
+
+    box-shadow:
+        0 0 0 1px rgba(59, 130, 246, 0.12);
+
+    transform: scale(1.02);
+}
+
+.settings-profile-edit-button svg {
+    width: 15px;
+    height: 15px;
+}
+
+
+/* ==========================================
+   PROFILE PHOTO MENU — LIQUID GLASS
+========================================== */
+
+.settings-photo-menu {
+    position: absolute;
+
+    top: 104px;
+    right: -95px;
+
+    width: 190px;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 4px;
+
+    padding: 6px;
+
+    background: rgba(226, 232, 240, 0.75);
+
+    border: 1px solid rgba(203, 213, 225, 0.9);
+
+    border-radius: 14px;
+
+    box-shadow:
+        0 6px 18px rgba(15, 23, 42, 0.08),
+        inset 0 1px 2px rgba(255, 255, 255, 0.9);
+
+    z-index: 20;
+}
+
+.settings-photo-menu button {
+    width: 100%;
+    height: 38px;
+
+    padding: 0 12px;
+
+    border: 1px solid transparent;
+
+    border-radius: 10px;
+
+    background: transparent;
+
+    color: var(--color-text-secondary);
+
+    font-family: inherit;
+
+    font-size: var(--font-size-sm);
+
+    font-weight: 600;
+
+    text-align: left;
+
+    cursor: pointer;
+
+    transition: all 0.3s ease;
+}
+
+.settings-photo-menu button:hover {
+    color: var(--color-text-primary);
+
+    background: rgba(255, 255, 255, 0.45);
+}
+
+.settings-photo-menu button:active {
+    transform: scale(0.98);
+}
+
+
+/* ==========================================
+   SETTINGS FORM
+========================================== */
+
+.settings-form {
+    display: grid;
+
+    column-gap: 24px;
+
+    row-gap: 14px;
+}
+
+
+/* ==========================================
+   PROFILE FORM
+========================================== */
+
+.settings-profile-card .settings-form {
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+}
+
+
+/* Full Name */
+.settings-profile-card .settings-form-group:nth-child(1) {
+    grid-column: 1 / -1;
+}
+
+
+/* Email */
+.settings-profile-card .settings-form-group:nth-child(2) {
+    grid-column: 1 / -1;
+}
+
+
+/* Mobile Number, Role and Account Status */
+/* naturally occupy the three columns */
+
+
+/* ==========================================
+   SECURITY FORM
+========================================== */
+
+.settings-security-card .settings-form {
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+}
+
+/* ==========================================
+   FORM GROUP
+========================================== */
+
+.settings-form-group {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+}
+
+.settings-form-group label {
+    color: var(--color-text-primary);
+
+    font-size: var(--font-size-sm);
+
+    font-weight: 600;
+
+    line-height: 1.4;
+}
+
+
+
+
+/* ==========================================
+   SETTINGS INPUTS
+========================================== */
+
+.settings-form-group input {
+    width: 100%;
+
+    height: 48px;
+
+    padding: 0 14px;
+
+    border: 1px solid #dbe3ef;
+
+    border-radius: 10px;
+
+    background: #ffffff;
+
+    color: var(--color-text-primary);
+
+    font-family: inherit;
+
+    font-size: var(--font-size-md);
+
+    outline: none;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
+}
+
+.settings-form-group input::placeholder {
+    color: #94a3b8;
+}
+
+.settings-form-group input:focus {
+    border-color: #111827;
+
+    box-shadow: none;
+}
+
+
+/* ==========================================
+   READ-ONLY INPUTS
+========================================== */
+
+.settings-form-group input[readonly] {
+    background: #f8fafc;
+
+    color: var(--color-text-secondary);
+
+    cursor: default;
+}
+
+.settings-form-group input[readonly]:focus {
+    border-color: #dbe3ef;
+
+    box-shadow: none;
+}
+
+
+/* ==========================================
+   CARD ACTIONS
+========================================== */
+
+.settings-card-actions {
+    display: flex;
+
+    justify-content: flex-end;
+    align-items: center;
+
+    margin-top: 20px;
+
+    padding: 16px 0 20px;
+
+    border-top: 1px solid var(--color-border);
+}
+
+
+/* ==========================================
+   STANDARD SETTINGS BUTTON
+========================================== */
+
+.settings-save-button {
+    height: 50px;
+
+    padding: 0 28px;
+
+    border: 1px solid #2563eb;
+
+    border-radius: 10px;
+
+    background: #2563eb;
+
+    color: #ffffff;
+
+    font-family: inherit;
+
+    font-size: var(--font-size-sm);
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.settings-save-button:hover {
+    background: #1d4ed8;
+
+    border-color: #1d4ed8;
+}
+
+.settings-save-button:active {
+    transform: scale(0.98);
+}
+
+
+/* ==========================================
+   PASSWORD INPUT WITH EYE TOGGLE
+========================================== */
+
+.settings-password-input-wrapper {
+    position: relative;
+}
+
+.settings-password-input-wrapper input {
+    width: 100%;
+
+    padding-right: 48px;
+}
+
+.settings-password-toggle {
+    position: absolute;
+
+    top: 50%;
+    right: 14px;
+
+    width: 24px;
+    height: 24px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    border: none;
+    outline: none;
+
+    background: transparent;
+
+    color: var(--color-text-secondary);
+
+    cursor: pointer;
+
+    transform: translateY(-50%);
+
+    transition: color 0.2s ease;
+}
+
+.settings-password-toggle:hover {
+    color: #64748b;
+}
+
+.settings-password-toggle:focus {
+    outline: none;
+
+    box-shadow: none;
+}
+
+.settings-password-toggle svg {
+    display: block;
+
+    width: 19px;
+    height: 19px;
+}
+
+
+/* ==========================================
+   PROFILE PHOTO CROP MODAL
+========================================== */
+
+.settings-crop-overlay {
+    position: fixed;
+    inset: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+
+    background: rgba(15, 23, 42, 0.45);
+
+    z-index: 1000;
+}
+
+.settings-crop-modal {
+    width: min(520px, 100%);
+
+    background: var(--color-surface);
+
+    border: 1px solid var(--color-border);
+
+    border-radius: 16px;
+
+    box-shadow:
+        0 20px 50px rgba(15, 23, 42, 0.20);
+
+    overflow: hidden;
+}
+
+
+/* ==========================================
+   CROP MODAL HEADER
+========================================== */
+
+.settings-crop-header {
+    min-height: 96px;
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    padding: 34px 40px 28px;
+
+    border-bottom: 1px solid var(--color-border);
+}
+
+.settings-crop-header h2 {
+    margin: 0;
+
+    color: var(--color-text-primary);
+
+    font-size: 24px;
+
+    font-weight: 700;
+
+    line-height: 1.2;
+}
+
+
+/* ==========================================
+   CROP CLOSE BUTTON
+========================================== */
+
+.settings-crop-header button {
+    width: 30px;
+    height: 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-top: -2px;
+
+    padding: 0;
+
+    border: none;
+
+    border-radius: 50%;
+
+    background: transparent;
+
+    color: var(--color-text-secondary);
+
+    font-size: 24px;
+
+    font-weight: 400;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.settings-crop-header button:hover {
+    background: var(--color-background);
+
+    color: var(--color-text-primary);
+}
+
+
+/* ==========================================
+   CROP AREA
+========================================== */
+
+.settings-crop-container {
+    position: relative;
+
+    width: calc(100% - 80px);
+
+    height: 340px;
+
+    margin: 28px 40px;
+
+    background: #111827;
+
+    border-radius: 12px;
+
+    overflow: hidden;
+}
+
+
+/* ==========================================
+   CROP ACTIONS
+========================================== */
+
+.settings-crop-actions {
+    display: flex;
+
+    justify-content: flex-end;
+
+    align-items: center;
+
+    gap: 14px;
+
+    padding: 20px 40px 32px;
+
+    border-top: 1px solid var(--color-border);
+}
+
+
+/* ==========================================
+   CROP MODAL BUTTONS
+========================================== */
+
+.settings-crop-actions button {
+    height: 50px;
+
+    padding: 0 28px;
+
+    border: 1px solid #2563eb;
+
+    border-radius: 10px;
+
+    background: #2563eb;
+
+    color: #ffffff;
+
+    font-family: inherit;
+
+    font-size: var(--font-size-sm);
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.settings-crop-actions button:hover {
+    background: #1d4ed8;
+
+    border-color: #1d4ed8;
+}
+
+.settings-crop-actions button:active {
+    transform: scale(0.98);
+}
+
+
+/* ==========================================
+   RESPONSIVE SETTINGS
+========================================== */
+
+@media (max-width: 768px) {
+
+    .settings-page {
+        padding-bottom: var(--space-6);
+    }
+
+    .settings-card {
+        padding: 24px 20px 0;
+    }
+
+    .settings-form {
+        grid-template-columns: 1fr;
+
+        column-gap: 0;
+    }
+
+    .settings-form-group:nth-child(1),
+    .settings-form-group:nth-child(2) {
+        grid-column: auto;
+    }
+
+    .settings-card-actions {
+        padding-bottom: 24px;
+    }
+
+    .settings-crop-header {
+        padding: 28px 24px 24px;
+    }
+
+    .settings-crop-container {
+        width: calc(100% - 48px);
+
+        margin: 24px;
+
+        height: 320px;
+    }
+
+    .settings-crop-actions {
+        padding: 18px 24px 24px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .settings-title h1 {
+        font-size: 28px;
+    }
+
+    .settings-card-header h2 {
+        font-size: 22px;
+    }
+
+    .settings-form-group input {
+        height: 48px;
+    }
+
+    .settings-crop-overlay {
+        padding: 12px;
+    }
+
+    .settings-crop-container {
+        height: 280px;
+    }
+
+    .settings-crop-actions button {
+        flex: 1;
+    }
+
 }

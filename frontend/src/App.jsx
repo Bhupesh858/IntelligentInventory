@@ -12,6 +12,7 @@ import Sales from "./pages/Sales";
 import Inventory from "./pages/Inventory";
 import Dashboard from "./pages/Dashboard";
 import Reports from "./pages/Reports";
+import Settings from "./pages/Settings";
 
 
 function App() {
@@ -358,20 +359,25 @@ if (!user) {
 
                 <div className="sidebar-footer">
 
-                    <a
-                        href="#"
-                        className="nav-item"
+                    <button
+                    className={`nav-item ${
+                        currentPage === "settings"
+                        ? "active"
+                        : ""
+                    }`}
+                    
+                    onClick={() =>
+                        setCurrentPage("settings")
+                        }
                     >
-
                         <span className="nav-icon">
                             ⚙
                         </span>
-
+                        
                         <span>
                             Settings
                         </span>
-
-                    </a>
+                    </button>
 
                 </div>
 
@@ -414,15 +420,20 @@ if (!user) {
                                 ? "Inventory"
                                 : currentPage === "reports"
                                 ? "Reports"
+                                : currentPage === "settings"
+                                ? "Settings"
                                 : "Dashboard"
+                                
 
                                                 
                                 }
                             </h2>
                             <p>
                                 {currentPage === "dashboard"
-                                    ? "Overview of your inventory"
-                                    : "Manage your inventory system"
+                                ? "Overview of your inventory"
+                                : currentPage === "settings"
+                                ? "Manage your profile and account settings."
+                                : "Manage your inventory system"
                                 }
                             </p>
 
@@ -433,19 +444,21 @@ if (!user) {
 
                  <div className="header-right">
 
-    <button className="notification-button">
-        🔔
-    </button>
-
     <div className="user-profile">
-
         <div className="user-avatar">
-            {
-                user?.name
-                    ?.charAt(0)
-                    ?.toUpperCase()
-            }
-        </div>
+
+    {user?.profile_image ? (
+        <img
+            src={`http://localhost:5000${user.profile_image}`}
+            alt="Profile"
+        />
+    ) : (
+        user?.name
+            ?.charAt(0)
+            ?.toUpperCase()
+    )}
+
+</div>
 
         <div className="user-info">
 
@@ -522,6 +535,12 @@ if (!user) {
                         )}
                         {currentPage === "reports" && (
                             <Reports />
+                        )}
+                        {currentPage === "settings" && (
+                            <Settings
+                            user={user}
+                            setUser={setUser}
+                            />
                         )}
 
                     </div>

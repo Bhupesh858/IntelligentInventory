@@ -48,12 +48,13 @@ router.post("/login", async (req, res) => {
         const [users] = await db.query(
             `
             SELECT
-                user_id,
-                name,
-                email,
-                password,
-                role
-            FROM users
+            user_id,
+            name,
+            email,
+            password,
+            profile_image,
+            role
+        FROM users
             WHERE email = ?
             AND is_active = TRUE
             `,
@@ -128,22 +129,24 @@ router.post("/login", async (req, res) => {
 
             token,
 
-            user: {
+           user: {
 
-                user_id:
-                    user.user_id,
+    user_id:
+        user.user_id,
 
-                name:
-                    user.name,
+    name:
+        user.name,
 
-                email:
-                    user.email,
+    email:
+        user.email,
 
-                role:
-                    user.role
+    profile_image:
+        user.profile_image,
 
-            }
+    role:
+        user.role
 
+}
         });
 
 
