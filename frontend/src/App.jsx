@@ -13,7 +13,7 @@ import Inventory from "./pages/Inventory";
 import Dashboard from "./pages/Dashboard";
 import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
-
+import Forecast from "./pages/Forecast";
 
 function App() {
 
@@ -314,20 +314,26 @@ if (!user) {
                         </p>
 
 
-                        <a
-                            href="#"
-                            className="nav-item ai-nav"
-                        >
+                        <button
+    className={`nav-item ai-nav ${
+        currentPage === "forecast"
+            ? "active"
+            : ""
+    }`}
+    onClick={() =>
+        setCurrentPage("forecast")
+    }
+>
 
-                            <span className="nav-icon">
-                                ✦
-                            </span>
+    <span className="nav-icon">
+        ✦
+    </span>
 
-                            <span>
-                                AI Forecast
-                            </span>
+    <span>
+        AI Forecast
+    </span>
 
-                        </a>
+</button>
 
 
                        <button
@@ -420,6 +426,8 @@ if (!user) {
                                 ? "Inventory"
                                 : currentPage === "reports"
                                 ? "Reports"
+                                : currentPage === "forecast"
+                                ? "AI Forecast"
                                 : currentPage === "settings"
                                 ? "Settings"
                                 : "Dashboard"
@@ -535,6 +543,9 @@ if (!user) {
                         )}
                         {currentPage === "reports" && (
                             <Reports />
+                        )}
+                        {currentPage === "forecast" && (
+                            <Forecast />
                         )}
                         {currentPage === "settings" && (
                             <Settings

@@ -13,6 +13,24 @@ import {
     Cell
 } from "recharts";
 
+// ==========================================
+// DYNAMIC CATEGORY COLOR
+// Generates distinct colors with a strong
+// light-to-dark gradient effect
+// ==========================================
+const getCategoryColor = (index) => {
+
+    // Golden-angle spacing keeps category
+    // colors visually separated.
+    const hue =
+        (210 + index * 137.508) % 360;
+
+    return {
+        light: `hsl(${hue}, 85%, 68%)`,
+        base: `hsl(${hue}, 75%, 50%)`,
+        dark: `hsl(${hue}, 70%, 34%)`,
+    };
+};
 
 function Dashboard() {
     const [totalProducts, setTotalProducts] = useState(0);
@@ -1185,16 +1203,14 @@ fetch("http://localhost:5000/api/purchases")
         <div className="dashboard-category-legend-item" key={entry.category}>
             <span
                 className="dashboard-category-legend-dot"
-                style={{
-                    background:
-                        [
-                            "#2563eb",
-                            "#7c3aed",
-                            "#16a34a",
-                            "#f97316",
-                            "#eab308",
-                        ][index % 5],
-                }}
+               style={{
+    background: `linear-gradient(
+        135deg,
+        ${getCategoryColor(index).light},
+        ${getCategoryColor(index).base},
+        ${getCategoryColor(index).dark}
+    )`
+}}
             ></span>
 
             <span>{entry.category}</span>
@@ -1222,17 +1238,9 @@ fetch("http://localhost:5000/api/purchases")
 >
     {categoryStockData.map((entry, index) => (
         <Cell
-            key={`cell-${index}`}
-           fill={
-    [
-        "url(#blueGlass)",
-        "url(#purpleGlass)",
-        "url(#greenGlass)",
-        "url(#orangeGlass)",
-        "url(#yellowGlass)",
-    ][index % 5]
-}
-        />
+    key={`cell-${index}`}
+    fill={`url(#categoryGradient-${index})`}
+/>
     ))}
 </Pie>
 
@@ -1269,6 +1277,39 @@ fetch("http://localhost:5000/api/purchases")
 </defs>
 
             <Tooltip />
+
+<defs>
+    {categoryStockData.map((entry, index) => {
+
+        const color = getCategoryColor(index);
+
+        return (
+            <linearGradient
+                key={`categoryGradient-${index}`}
+                id={`categoryGradient-${index}`}
+                x1="0"
+                y1="0"
+                x2="0.9"
+                y2="0.9"
+            >
+                <stop
+                    offset="0%"
+                    stopColor={color.light}
+                />
+
+                <stop
+                    offset="45%"
+                    stopColor={color.base}
+                />
+
+                <stop
+                    offset="100%"
+                    stopColor={color.dark}
+                />
+            </linearGradient>
+        );
+    })}
+</defs>
 
         </PieChart>
 
