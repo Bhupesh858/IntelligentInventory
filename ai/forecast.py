@@ -7,7 +7,7 @@ import mysql.connector
 import pandas as pd
 
 from sklearn.linear_model import LinearRegression
-from datetime import timedelta
+from datetime import date, timedelta
 
 
 # ==========================================
@@ -227,16 +227,32 @@ for product_id in daily_demand["product_id"].unique():
         "sale_date"
     ].max()
 
+    last_historical_date = last_date.date()
+
     last_day = product_data[
         "day_number"
     ].max()
 
 
+    # --------------------------------------
+    # IMPORTANT:
+    # Forecast must represent the NEXT
+    # 7 future days.
+    #
+    # It must never display historical
+    # dates as the current forecast window.
+    # --------------------------------------
+
+    forecast_start_date = max(
+    date.today() + timedelta(days=1),
+    last_historical_date + timedelta(days=1)
+)
+
+
     future_dates = [
-        last_date + timedelta(days=i)
+        forecast_start_date + timedelta(days=i)
         for i in range(
-            1,
-            FORECAST_DAYS + 1
+            FORECAST_DAYS
         )
     ]
 
@@ -327,8 +343,8 @@ for product_id in daily_demand["product_id"].unique():
         ),
 
         "day_of_week": [
-            date.dayofweek
-            for date in future_dates
+            future_date.weekday()
+            for future_date in future_dates
         ],
 
         "rolling_7_day_avg": [
@@ -362,14 +378,13 @@ for product_id in daily_demand["product_id"].unique():
     # ======================================
 
     for i, prediction in enumerate(
-        predictions,
-        start=1
+        predictions
     ):
 
-        forecast_date = (
-            last_date
-            + timedelta(days=i)
-        )
+        # Use the actual future forecast
+        # date instead of historical last_date.
+
+        forecast_date = future_dates[i]
 
 
         forecast_results.append({
@@ -379,7 +394,7 @@ for product_id in daily_demand["product_id"].unique():
             ),
 
             "forecast_date":
-                forecast_date.date(),
+                forecast_date,
 
             "predicted_demand":
                 round(
@@ -629,6 +644,7 @@ ai_lookup = reorder_df.set_index(
     "product_id"
 )
 
+
 # ==========================================
 # SAVE DAILY FORECASTS TO MYSQL
 # ==========================================
@@ -704,6 +720,7 @@ insert_recommendation_query = """
 for product_id, ai_data in ai_lookup.iterrows():
 
     # Get confidence for this product
+
     product_forecast = forecast_df[
         forecast_df["product_id"] == product_id
     ]
@@ -788,7 +805,7 @@ if len(missing_products) > 0:
     )
 
     print(
-        "⚠️ PRODUCTS WITHOUT SUFFICIENT HISTORY"
+        "PRODUCTS WITHOUT SUFFICIENT HISTORY"
     )
 
     print(
@@ -833,7 +850,7 @@ print(
 )
 
 print(
-    "🤖 AI INVENTORY INTELLIGENCE"
+    "AI INVENTORY INTELLIGENCE"
 )
 
 print(
@@ -870,7 +887,7 @@ print(
 )
 
 print(
-    "📊 AI SYSTEM SUMMARY"
+    " AI SYSTEM SUMMARY"
 )
 
 print(
@@ -919,7 +936,7 @@ print(
 )
 
 print(
-    "✅ AI FORECASTING + REORDER ANALYSIS COMPLETE"
+    " AI FORECASTING + REORDER ANALYSIS COMPLETE"
 )
 
 print(

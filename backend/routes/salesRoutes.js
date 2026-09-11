@@ -2,6 +2,74 @@ const express = require("express");
 const router = express.Router();
 
 const db = require("../db");
+const { spawn } = require("child_process");
+const path = require("path");
+
+// ==========================================
+// RUN AI FORECASTING
+// ==========================================
+
+function runAIForecast() {
+
+    const forecastScript = path.join(
+        __dirname,
+        "../../ai/forecast.py"
+    );
+
+    const pythonProcess = spawn(
+        "python",
+        [forecastScript],
+        {
+            windowsHide: true
+        }
+    );
+
+    pythonProcess.stdout.on("data", (data) => {
+
+        console.log(
+            "AI Forecast:",
+            data.toString().trim()
+        );
+
+    });
+
+    pythonProcess.stderr.on("data", (data) => {
+
+        console.error(
+            "AI Forecast Error:",
+            data.toString().trim()
+        );
+
+    });
+
+    pythonProcess.on("close", (code) => {
+
+        if (code === 0) {
+
+            console.log(
+                "AI forecast updated successfully."
+            );
+
+        } else {
+
+            console.error(
+                `AI forecast process exited with code ${code}.`
+            );
+
+        }
+
+    });
+
+    pythonProcess.on("error", (error) => {
+
+        console.error(
+            "Failed to start AI forecast:",
+            error.message
+        );
+
+    });
+
+}
 
 // ==========================================
 // GET ALL SALES
@@ -155,13 +223,20 @@ const saleDateTime = `${sale_date} 00:00:00`;
 
         await connection.commit();
 
-        connection.release();
+connection.release();
 
-        res.status(201).json({
-            success: true,
-            message: "Sale recorded successfully.",
-            sale_id: result.insertId
-        });
+// ==========================================
+// REFRESH AI FORECAST
+// ==========================================
+// The sale is already safely committed.
+// AI processing runs independently.
+runAIForecast();
+
+res.status(201).json({
+    success: true,
+    message: "Sale recorded successfully.",
+    sale_id: result.insertId
+});
 
     } catch (error) {
 

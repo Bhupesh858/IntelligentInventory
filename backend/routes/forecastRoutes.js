@@ -18,7 +18,7 @@ router.get("/", async (req, res) => {
                 f.product_id,
                 p.product_name,
                 c.category_name,
-                f.forecast_date,
+                DATE_FORMAT(f.forecast_date, '%Y-%m-%d') AS forecast_date,
                 f.predicted_demand,
                 f.model_used,
                 f.forecast_confidence
