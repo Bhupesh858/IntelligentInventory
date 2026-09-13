@@ -13,6 +13,7 @@ function Forecast() {
     const [selectedProduct, setSelectedProduct] = useState("");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [runningAI, setRunningAI] = useState(false);
 
 
     // ==========================================
@@ -85,6 +86,90 @@ function Forecast() {
         fetchAIData();
 
     }, []);
+
+
+    // ==========================================
+    // RUN AI FORECAST
+    // ==========================================
+
+    const handleRunAI = async () => {
+
+        try {
+
+            // Prevent multiple AI runs at the same time.
+            if (runningAI) return;
+
+            setRunningAI(true);
+            setError("");
+
+            // Start AI forecasting and wait for Python
+            // to completely finish.
+            const response = await fetch(
+                "http://localhost:5000/api/forecasts/run",
+                {
+                    method: "POST",
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message || "AI forecast failed."
+                );
+            }
+
+            // Fetch the newly generated forecast data.
+            const [
+                forecastResponse,
+                recommendationResponse
+            ] = await Promise.all([
+                fetch("http://localhost:5000/api/forecasts"),
+                fetch(
+                    "http://localhost:5000/api/forecasts/recommendations"
+                )
+            ]);
+
+            if (
+                !forecastResponse.ok ||
+                !recommendationResponse.ok
+            ) {
+                throw new Error(
+                    "AI completed, but updated forecast data could not be loaded."
+                );
+            }
+
+            const newForecasts =
+                await forecastResponse.json();
+
+            const newRecommendations =
+                await recommendationResponse.json();
+
+            // Update the page with the newly generated AI results.
+            setForecasts(newForecasts.data || []);
+            setRecommendations(
+                newRecommendations.data || []
+            );
+
+        } catch (err) {
+
+            console.error(
+                "Error running AI forecast:",
+                err
+            );
+
+            setError(
+                err.message ||
+                "Failed to run AI forecast."
+            );
+
+        } finally {
+
+            setRunningAI(false);
+
+        }
+
+    };
 
 
     // ==========================================
@@ -285,25 +370,45 @@ function Forecast() {
 
                 </div>
 
-                <div className="forecast-engine-status">
+                <div className="forecast-header-actions">
 
-                    <div className="forecast-engine-icon">
-                        ✦
-                    </div>
+    <button
+        type="button"
+        className="forecast-run-ai-button"
+        onClick={handleRunAI}
+        disabled={runningAI}
+    >
+        <span className="forecast-run-ai-icon">
+            ✦
+        </span>
 
-                    <div>
+        {runningAI
+            ? "Running AI..."
+            : "Run AI Forecast"
+        }
+    </button>
 
-                        <strong>
-                            Prediction Engine
-                        </strong>
+    <div className="forecast-engine-status">
 
-                        <span>
-                            Linear Regression
-                        </span>
+        <div className="forecast-engine-icon">
+            ✦
+        </div>
 
-                    </div>
+        <div>
 
-                </div>
+            <strong>
+                Prediction Engine
+            </strong>
+
+            <span>
+                Linear Regression
+            </span>
+
+        </div>
+
+    </div>
+
+</div>
 
             </div>
 
@@ -1021,9 +1126,11 @@ function Forecast() {
                                 <tr key={item.recommendation_id}>
 
                                     <td>
+
                                         <strong>
                                             {item.product_name}
                                         </strong>
+
                                     </td>
 
                                     <td>
@@ -1053,9 +1160,11 @@ function Forecast() {
                                     </td>
 
                                     <td>
+
                                         <strong>
                                             {item.recommended_reorder}
                                         </strong>
+
                                     </td>
 
                                     <td>
@@ -1094,7 +1203,6 @@ function Forecast() {
 
         </div>
     );
-
 }
 
 export default Forecast;

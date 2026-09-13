@@ -5374,7 +5374,8 @@
     border: 1px solid #e5e7eb;
     border-radius: 16px;
     padding: 20px;
-    min-height: 115px;
+    height: 164px;
+    box-sizing: border-box;
 
     display: flex;
     align-items: center;
@@ -5638,41 +5639,6 @@
     z-index: 0;
 }
 
-.dashboard-health-segment {
-    height: 100%;
-    position: relative;
-    transition: width 0.35s ease;
-    overflow: hidden;
-    z-index: 1;
-}
-
-.health-healthy {
-    background: linear-gradient(
-        90deg,
-        #16a34a 0%,
-        #22c55e 55%,
-        #84cc16 100%
-    );
-}
-
-.health-low {
-    background: linear-gradient(
-        90deg,
-        #84cc16 0%,
-        #eab308 50%,
-        #f59e0b 100%
-    );
-}
-
-.health-out {
-    background: linear-gradient(
-        90deg,
-        #f59e0b 0%,
-        #ef4444 55%,
-        #dc2626 100%
-    );
-}
-
 .dashboard-health-gradient {
     width: 100%;
     height: 100%;
@@ -5680,32 +5646,47 @@
     overflow: hidden;
     border-radius: 5px;
 
-    background: linear-gradient(
-        90deg,
-        rgba(34, 197, 94, 0.16),
-        rgba(74, 222, 128, 0.12),
-        rgba(234, 179, 8, 0.11),
-        rgba(251, 191, 36, 0.10),
-        rgba(239, 68, 68, 0.14)
-    );
-
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 0.45),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.08);
 }
 
-.dashboard-health-gradient::before {
-    content: "";
-    position: absolute;
-    inset: 0;
 
+/* ==========================================
+   NO LOW-STOCK PRODUCTS
+   GREEN → RED
+   ========================================== */
+
+.dashboard-health-gradient.no-low-stock {
     background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.30) 0%,
-        rgba(255, 255, 255, 0.08) 45%,
-        rgba(255, 255, 255, 0) 100%
+        90deg,
+        #16a34a 0%,
+        #22c55e calc(var(--healthy) - 10%),
+        #84cc16 calc(var(--healthy) - 5%),
+        #eab308 calc(var(--healthy) - 1%),
+        #f59e0b calc(var(--healthy) + 2%),
+        #ef4444 calc(var(--healthy) + 7%),
+        #dc2626 100%
     );
+}
 
-    pointer-events: none;
+
+/* ==========================================
+   LOW-STOCK PRODUCTS EXIST
+   GREEN → YELLOW → RED
+   ========================================== */
+
+.dashboard-health-gradient.has-low-stock {
+    background: linear-gradient(
+    90deg,
+    #16a34a 0%,
+    #22c55e calc(var(--healthy) - 7%),
+    #84cc16 calc(var(--healthy) - 3%),
+    #eab308 calc(var(--healthy) - 0.5%),
+    #f59e0b calc(var(--healthy) + 2%),
+    #ef4444 calc(var(--healthy) + 5%),
+    #dc2626 100%
+);
 }
 
 .dashboard-products-card {
@@ -5758,10 +5739,12 @@
 
 .dashboard-low-stock-visual {
     position: absolute;
-    right: 12px;
-    bottom: 8px;
-    width: 165px;
-    height: 78px;
+    right: 8px;
+    bottom: 4px;
+
+    width: 185px;
+    height: 90px;
+
     pointer-events: none;
     opacity: 0.85;
     z-index: 0;
@@ -5794,6 +5777,19 @@
     z-index: 1;
 }
 
+.dashboard-empty-table-message {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 110px;
+    padding: 10px 0;
+
+    color: #94a3b8;
+    font-size: 15px;
+    font-weight: 500;
+}
+
 .dashboard-out-stock-card {
     position: relative;
     overflow: hidden;
@@ -5801,10 +5797,10 @@
 
 .dashboard-out-stock-visual {
     position: absolute;
-    right: 22px;
-    bottom: 10px;
-    width: 82px;
-    height: 82px;
+    right: 12px;
+    bottom: 4px;
+    width: 100px;
+    height: 100px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -5942,10 +5938,16 @@
 
 .dashboard-sales-visual {
     position: absolute;
+
     right: 12px;
     bottom: 8px;
-    width: 165px;
+
+    width: 145px;
     height: 78px;
+
+    max-width: 145px;
+    max-height: 78px;
+
     pointer-events: none;
     opacity: 0.85;
     z-index: 0;
@@ -5988,10 +5990,16 @@
 
 .dashboard-purchases-visual {
     position: absolute;
+
     right: 12px;
     bottom: 8px;
-    width: 165px;
+
+    width: 145px;
     height: 78px;
+
+    max-width: 145px;
+    max-height: 78px;
+
     pointer-events: none;
     opacity: 0.85;
     z-index: 0;
@@ -6431,6 +6439,13 @@
     margin-top: 18px;
 }
 
+/* ==========================================
+   ALIGN BOTTOM DASHBOARD CARDS
+   ========================================== */
+
+.dashboard-bottom-grid .dashboard-chart-card {
+    margin-top: 0;
+}
 /* ==========================================
    REPORTS PAGE
 ========================================== */
@@ -10178,6 +10193,137 @@
         align-items: flex-start;
         flex-direction: column;
         gap: 4px;
+    }
+
+}
+
+/* ==========================================
+   AI HEADER ACTIONS
+========================================== */
+
+.forecast-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+    flex-shrink: 0;
+}
+
+
+/* ==========================================
+   RUN AI FORECAST BUTTON
+========================================== */
+
+.forecast-run-ai-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    height: 42px;
+    padding: 0 16px;
+
+    border: 1px solid rgba(96, 165, 250, 0.38);
+    border-radius: 9px;
+
+    background: rgba(15, 35, 70, 0.72);
+
+    color: #E8F3FF;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.14);
+
+    backdrop-filter: blur(8px);
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+
+/* ==========================================
+   BUTTON ICON
+========================================== */
+
+.forecast-run-ai-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #67E8F9;
+    font-size: 13px;
+    line-height: 1;
+}
+
+
+/* ==========================================
+   BUTTON HOVER
+========================================== */
+
+.forecast-run-ai-button:hover:not(:disabled) {
+    background: rgba(30, 58, 105, 0.85);
+
+    border-color: rgba(103, 232, 249, 0.65);
+
+    box-shadow:
+        0 5px 18px rgba(14, 165, 233, 0.18);
+
+    transform: translateY(-1px);
+}
+
+
+/* ==========================================
+   BUTTON ACTIVE
+========================================== */
+
+.forecast-run-ai-button:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+
+/* ==========================================
+   AI RUNNING STATE
+========================================== */
+
+.forecast-run-ai-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+
+    box-shadow:
+        0 3px 10px rgba(0, 0, 0, 0.10);
+}
+
+
+/* ==========================================
+   RUNNING AI ANIMATION
+========================================== */
+
+.forecast-run-ai-button:disabled
+.forecast-run-ai-icon {
+    animation: forecast-ai-pulse 1.2s ease-in-out infinite;
+}
+
+
+@keyframes forecast-ai-pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.45;
+        transform: scale(0.85);
     }
 
 }

@@ -1,7 +1,125 @@
 const express = require("express");
 const db = require("../db");
+const { spawn } = require("child_process");
+const path = require("path");
 
 const router = express.Router();
+
+
+// ==========================================
+// RUN AI FORECASTING
+// ==========================================
+
+function runAIForecast() {
+
+    return new Promise((resolve, reject) => {
+
+        const forecastScript = path.join(
+            __dirname,
+            "../../ai/forecast.py"
+        );
+
+        const pythonProcess = spawn(
+            "python",
+            [forecastScript],
+            {
+                windowsHide: true
+            }
+        );
+
+        pythonProcess.stdout.on("data", (data) => {
+
+            console.log(
+                "AI Forecast:",
+                data.toString().trim()
+            );
+
+        });
+
+        pythonProcess.stderr.on("data", (data) => {
+
+            console.error(
+                "AI Forecast Error:",
+                data.toString().trim()
+            );
+
+        });
+
+        pythonProcess.on("close", (code) => {
+
+            if (code === 0) {
+
+                console.log(
+                    "AI forecast updated successfully."
+                );
+
+                resolve();
+
+            } else {
+
+                const message =
+                    `AI forecast process exited with code ${code}.`;
+
+                console.error(message);
+
+                reject(new Error(message));
+
+            }
+
+        });
+
+        pythonProcess.on("error", (error) => {
+
+            console.error(
+                "Failed to start AI forecast:",
+                error.message
+            );
+
+            reject(error);
+
+        });
+
+    });
+
+}
+
+
+// ==========================================
+// RUN AI FORECAST MANUALLY
+// POST /api/forecasts/run
+// ==========================================
+
+router.post("/run", async (req, res) => {
+
+    try {
+
+        console.log(
+            "Manual AI forecast requested."
+        );
+
+        // Wait for the AI forecasting process to finish.
+        await runAIForecast();
+
+        res.json({
+            success: true,
+            message: "AI forecast completed successfully."
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Error running AI forecast:",
+            error.message
+        );
+
+        res.status(500).json({
+            success: false,
+            message: "AI forecast failed."
+        });
+
+    }
+
+});
 
 
 // ==========================================
@@ -10,6 +128,7 @@ const router = express.Router();
 // ==========================================
 
 router.get("/", async (req, res) => {
+
     try {
 
         const [rows] = await db.query(`
@@ -18,7 +137,10 @@ router.get("/", async (req, res) => {
                 f.product_id,
                 p.product_name,
                 c.category_name,
-                DATE_FORMAT(f.forecast_date, '%Y-%m-%d') AS forecast_date,
+                DATE_FORMAT(
+                    f.forecast_date,
+                    '%Y-%m-%d'
+                ) AS forecast_date,
                 f.predicted_demand,
                 f.model_used,
                 f.forecast_confidence
@@ -32,12 +154,10 @@ router.get("/", async (req, res) => {
                 f.forecast_date
         `);
 
-
         res.json({
             success: true,
             data: rows
         });
-
 
     } catch (error) {
 
@@ -46,12 +166,13 @@ router.get("/", async (req, res) => {
             error.message
         );
 
-
         res.status(500).json({
             success: false,
             message: "Failed to fetch AI forecasts."
         });
+
     }
+
 });
 
 
@@ -61,6 +182,7 @@ router.get("/", async (req, res) => {
 // ==========================================
 
 router.get("/recommendations", async (req, res) => {
+
     try {
 
         const [rows] = await db.query(`
@@ -90,12 +212,10 @@ router.get("/recommendations", async (req, res) => {
                 p.product_name ASC
         `);
 
-
         res.json({
             success: true,
             data: rows
         });
-
 
     } catch (error) {
 
@@ -104,12 +224,13 @@ router.get("/recommendations", async (req, res) => {
             error.message
         );
 
-
         res.status(500).json({
             success: false,
             message: "Failed to fetch AI recommendations."
         });
+
     }
+
 });
 
 

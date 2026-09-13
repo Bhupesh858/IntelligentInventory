@@ -314,62 +314,85 @@ fetch("http://localhost:5000/api/sales")
 
 
             // ==============================
-            // DAILY SALES FOR CHART
-            // ==============================
-            const dailySales = {};
+// WEEKLY SALES FOR CHART
+// Groups all sales into weekly totals
+// so the 3-month trend stays clean.
+// ==============================
+const weeklySales = {};
 
-            result.data.forEach((sale) => {
+result.data.forEach((sale) => {
 
-                const date = new Date(
-                    sale.sale_date
+    if (!sale.sale_date) {
+        return;
+    }
+
+    const date = new Date(sale.sale_date);
+
+    // Find Monday of the current week
+    const day = date.getDay();
+
+    const diff =
+        day === 0
+            ? -6
+            : 1 - day;
+
+    const weekStart = new Date(date);
+
+    weekStart.setDate(
+        date.getDate() + diff
+    );
+
+    weekStart.setHours(0, 0, 0, 0);
+
+    const weekKey =
+        weekStart.toISOString().split("T")[0];
+
+    const amount =
+        Number(sale.quantity || 0) *
+        Number(sale.sale_price || 0);
+
+    if (!weeklySales[weekKey]) {
+        weeklySales[weekKey] = 0;
+    }
+
+    weeklySales[weekKey] += amount;
+});
+
+
+// ==============================
+// FORMAT WEEKLY SALES TREND
+// ==============================
+const trendData =
+    Object.entries(weeklySales)
+        .sort(
+            ([dateA], [dateB]) =>
+                dateA.localeCompare(dateB)
+        )
+        .map(([date, amount]) => {
+
+            const formattedDate =
+                new Date(
+                    `${date}T00:00:00`
+                ).toLocaleDateString(
+                    "en-IN",
+                    {
+                        day: "2-digit",
+                        month: "short",
+                    }
                 );
 
-                const dateKey =
-                    date.toISOString().split("T")[0];
+            return {
+                date: formattedDate,
+                sales: amount,
+            };
+        });
 
+setSalesTrend(trendData);
 
-                if (!dailySales[dateKey]) {
-                    dailySales[dateKey] = 0;
-                }
-
-
-                dailySales[dateKey] +=
-                    Number(sale.quantity || 0) *
-                    Number(sale.sale_price || 0);
-            });
-
-
-            // ==============================
-            // FORMAT SALES TREND DATA
-            // ==============================
-            const trendData =
-                Object.entries(dailySales)
-                    .sort(
-                        ([dateA], [dateB]) =>
-                            dateA.localeCompare(dateB)
-                    )
-                    .map(([date, amount]) => {
-
-                        const formattedDate =
-                            new Date(
-                                `${date}T00:00:00`
-                            ).toLocaleDateString(
-                                "en-IN",
-                                {
-                                    day: "2-digit",
-                                    month: "short",
-                                }
-                            );
-
-
-                        return {
-                            date: formattedDate,
-                            sales: amount,
-                        };
-                    });
-
-
-            setSalesTrend(trendData);
+console.log(
+    "Weekly Sales Trend Data:",
+    trendData
+);
 
             console.log(
                 "Sales Trend Data:",
@@ -424,41 +447,64 @@ fetch("http://localhost:5000/api/purchases")
 
 
             // ==============================
-            // PURCHASE TREND FOR MINI GRAPH
-            // ==============================
-            const purchasesByDate = {};
+// WEEKLY PURCHASE TREND
+// Groups all purchases by week
+// ==============================
 
-            result.data.forEach((purchase) => {
+const purchasesByWeek = {};
 
-                const date = purchase.purchase_date;
+result.data.forEach((purchase) => {
 
-                if (!date) {
-                    return;
-                }
+    const date = new Date(purchase.purchase_date);
 
-                const amount =
-                    Number(purchase.quantity || 0) *
-                    Number(purchase.purchase_price || 0);
+    if (isNaN(date.getTime())) {
+        return;
+    }
 
-                if (!purchasesByDate[date]) {
-                    purchasesByDate[date] = 0;
-                }
+    const amount =
+        Number(purchase.quantity || 0) *
+        Number(purchase.purchase_price || 0);
 
-                purchasesByDate[date] += amount;
-            });
+    // Find Monday of the current week.
+    const day = date.getDay();
+
+    const difference =
+        day === 0
+            ? -6
+            : 1 - day;
+
+    const weekStart = new Date(date);
+
+    weekStart.setDate(
+        date.getDate() + difference
+    );
+
+    const weekKey =
+        weekStart.toISOString().split("T")[0];
+
+    if (!purchasesByWeek[weekKey]) {
+        purchasesByWeek[weekKey] = 0;
+    }
+
+    purchasesByWeek[weekKey] += amount;
+});
 
 
-            const purchaseTrendData =
-    Object.entries(purchasesByDate)
+// ==============================
+// FORMAT WEEKLY PURCHASE DATA
+// ==============================
+
+const purchaseTrendData =
+    Object.entries(purchasesByWeek)
         .sort(
-            ([dateA], [dateB]) =>
-                dateA.localeCompare(dateB)
+            ([weekA], [weekB]) =>
+                weekA.localeCompare(weekB)
         )
-        .map(([date, amount]) => {
+        .map(([weekStart, amount]) => {
 
             const formattedDate =
                 new Date(
-                    `${date}T00:00:00`
+                    `${weekStart}T00:00:00`
                 ).toLocaleDateString(
                     "en-IN",
                     {
@@ -474,8 +520,12 @@ fetch("http://localhost:5000/api/purchases")
         });
 
 
-            setPurchaseTrend(purchaseTrendData);
-            console.log("PURCHASE GRAPH DATA:", purchaseTrendData);
+setPurchaseTrend(purchaseTrendData);
+
+console.log(
+    "WEEKLY PURCHASE GRAPH DATA:",
+    purchaseTrendData
+);
 
 
             // ==============================
@@ -1037,6 +1087,96 @@ fetch("http://localhost:5000/api/purchases")
         </div>
 
         <div className="dashboard-low-stock-visual">
+    <svg
+        viewBox="0 0 180 90"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+    >
+        {/* Soft inventory shelf */}
+        <path
+            d="M48 67 H154"
+            fill="none"
+            stroke="#eab308"
+            strokeWidth="3"
+            strokeLinecap="round"
+            opacity="0.45"
+        />
+
+        <path
+            d="M54 67 V31"
+            fill="none"
+            stroke="#eab308"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            opacity="0.35"
+        />
+
+        <path
+            d="M148 67 V31"
+            fill="none"
+            stroke="#eab308"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            opacity="0.35"
+        />
+
+        {/* Inventory items */}
+        <rect
+            x="65"
+            y="49"
+            width="16"
+            height="18"
+            rx="3"
+            fill="#fef3c7"
+            stroke="#eab308"
+            strokeWidth="2"
+            opacity="0.7"
+        />
+
+        <rect
+            x="88"
+            y="43"
+            width="16"
+            height="24"
+            rx="3"
+            fill="#fef3c7"
+            stroke="#eab308"
+            strokeWidth="2"
+            opacity="0.65"
+        />
+
+        <rect
+            x="111"
+            y="53"
+            width="16"
+            height="14"
+            rx="3"
+            fill="#fff7d6"
+            stroke="#eab308"
+            strokeWidth="2"
+            opacity="0.55"
+        />
+
+        {/* Subtle low-stock indicator */}
+        <circle
+            cx="143"
+            cy="28"
+            r="7"
+            fill="#f59e0b"
+            opacity="0.10"
+        />
+
+        <circle
+            cx="143"
+            cy="28"
+            r="3"
+            fill="#f59e0b"
+            opacity="0.45"
+        />
+    </svg>
+</div>
+
+        <div className="dashboard-low-stock-visual">
     <svg viewBox="0 0 180 80" preserveAspectRatio="none">
         <defs>
             <linearGradient
@@ -1162,20 +1302,28 @@ fetch("http://localhost:5000/api/purchases")
                 </div>
 
 
-                <div className="dashboard-health-bar">
+              <div className="dashboard-health-bar">
 
     <div
-    className="dashboard-health-gradient"
+    className={`dashboard-health-gradient ${
+        lowStockItems > 0
+            ? "has-low-stock"
+            : "no-low-stock"
+    }`}
     style={{
-        background: `linear-gradient(
-            90deg,
-            #16a34a 0%,
-            #22c55e ${(healthyItems / totalProducts) * 100}%,
-            #eab308 ${((healthyItems + lowStockItems) / totalProducts) * 100}%,
-            #ef4444 100%
-        )`,
+        "--healthy": `${
+            totalProducts > 0
+                ? (healthyItems / totalProducts) * 100
+                : 0
+        }%`,
+        "--low": `${
+            totalProducts > 0
+                ? ((healthyItems + lowStockItems) / totalProducts) * 100
+                : 0
+        }%`,
     }}
 ></div>
+
 </div>
 
             </div>
@@ -1753,24 +1901,30 @@ fetch("http://localhost:5000/api/purchases")
                 <span>Reorder Level</span>
             </div>
 
-            {lowStockTrend.map((item) => (
-                <div
-                    className="dashboard-low-stock-row"
-                    key={item.product}
-                >
-                    <span className="dashboard-low-stock-product">
-                        {item.product}
-                    </span>
+            {lowStockTrend.length === 0 ? (
+    <div className="dashboard-empty-table-message">
+        No low stock items
+    </div>
+) : (
+    lowStockTrend.map((item) => (
+        <div
+            className="dashboard-low-stock-row"
+            key={item.product}
+        >
+            <span className="dashboard-low-stock-product">
+                {item.product}
+            </span>
 
-                    <span className="dashboard-low-stock-stock">
-                        {item.stock}
-                    </span>
+            <span className="dashboard-low-stock-stock">
+                {item.stock}
+            </span>
 
-                    <span className="dashboard-low-stock-reorder">
-                        {item.reorder}
-                    </span>
-                </div>
-            ))}
+            <span className="dashboard-low-stock-reorder">
+                {item.reorder}
+            </span>
+        </div>
+    ))
+)}
 
         </div>
 
