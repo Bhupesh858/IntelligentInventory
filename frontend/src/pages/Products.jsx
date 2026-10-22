@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 import Button from "../components/Button";
 import StatusBadge from "../components/StatusBadge";
+import { API_BASE_URL } from "../config/api";
 
 function Products() {
 
@@ -46,24 +47,24 @@ function Products() {
 
     const [showSupplierForm, setShowSupplierForm] = useState(false);
 
-const [showCategoryForm, setShowCategoryForm] = useState(false);
+    const [showCategoryForm, setShowCategoryForm] = useState(false);
 
-const [supplierForm, setSupplierForm] = useState({
-    supplier_name: "",
-    contact: "",
-    email: "",
-    address: ""
-});
+    const [supplierForm, setSupplierForm] = useState({
+        supplier_name: "",
+        contact: "",
+        email: "",
+        address: ""
+    });
 
-const [categoryForm, setCategoryForm] = useState({
-    category_name: ""
-});
+    const [categoryForm, setCategoryForm] = useState({
+        category_name: ""
+    });
 
-const [savingSupplier, setSavingSupplier] = useState(false);
+    const [savingSupplier, setSavingSupplier] = useState(false);
 
-const [savingCategory, setSavingCategory] = useState(false);
+    const [savingCategory, setSavingCategory] = useState(false);
 
-const [inlineFormError, setInlineFormError] = useState("");
+    const [inlineFormError, setInlineFormError] = useState("");
 
 
     // ==========================================
@@ -89,7 +90,7 @@ const [inlineFormError, setInlineFormError] = useState("");
 
         setLoading(true);
 
-        fetch("http://localhost:5000/api/products")
+        fetch(`${API_BASE_URL}/api/products`)
 
             .then((response) => {
 
@@ -156,7 +157,7 @@ const [inlineFormError, setInlineFormError] = useState("");
 
     const fetchCategories = () => {
 
-        fetch("http://localhost:5000/api/categories")
+        fetch(`${API_BASE_URL}/api/categories`)
 
             .then((response) => {
 
@@ -198,7 +199,7 @@ const [inlineFormError, setInlineFormError] = useState("");
 
     const fetchSuppliers = () => {
 
-        fetch("http://localhost:5000/api/suppliers")
+        fetch(`${API_BASE_URL}/api/suppliers`)
 
             .then((response) => {
 
@@ -300,522 +301,522 @@ const [inlineFormError, setInlineFormError] = useState("");
 
 
     // ==========================================
-// HANDLE SUPPLIER FORM INPUT
-// ==========================================
+    // HANDLE SUPPLIER FORM INPUT
+    // ==========================================
 
-const handleSupplierInputChange = (event) => {
+    const handleSupplierInputChange = (event) => {
 
-    const {
-        name,
-        value
-    } = event.target;
+        const {
+            name,
+            value
+        } = event.target;
 
-    setSupplierForm((previousData) => ({
-        ...previousData,
-        [name]: value
-    }));
-
-};
-
-
-// ==========================================
-// HANDLE CATEGORY FORM INPUT
-// ==========================================
-
-const handleCategoryInputChange = (event) => {
-
-    const {
-        name,
-        value
-    } = event.target;
-
-    setCategoryForm((previousData) => ({
-        ...previousData,
-        [name]: value
-    }));
-
-};
-
-
-// ==========================================
-// ADD SUPPLIER FROM PRODUCT FORM
-// ==========================================
-
-const handleAddSupplier = async (event) => {
-
-    event.preventDefault();
-
-    setInlineFormError("");
-
-    if (!supplierForm.supplier_name.trim()) {
-
-        setInlineFormError(
-            "Supplier name is required."
-        );
-
-        return;
-    }
-
-    try {
-
-        setSavingSupplier(true);
-
-        const response = await fetch(
-            "http://localhost:5000/api/suppliers",
-            {
-                method: "POST",
-
-                headers: {
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify({
-
-                    supplier_name:
-                        supplierForm.supplier_name.trim(),
-
-                    contact:
-                        supplierForm.contact.trim(),
-
-                    email:
-                        supplierForm.email.trim(),
-
-                    address:
-                        supplierForm.address.trim()
-
-                })
-            }
-        );
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-
-            throw new Error(
-                result.message ||
-                "Failed to add supplier."
-            );
-
-        }
-
-        // Refresh supplier list
-        fetchSuppliers();
-
-        // Automatically select new supplier
-        setFormData((previousData) => ({
+        setSupplierForm((previousData) => ({
             ...previousData,
-            supplier_id: String(result.supplier_id)
+            [name]: value
         }));
 
-        // Reset supplier form
-        setSupplierForm({
-            supplier_name: "",
-            contact: "",
-            email: "",
-            address: ""
-        });
+    };
 
-        setShowSupplierForm(false);
+
+    // ==========================================
+    // HANDLE CATEGORY FORM INPUT
+    // ==========================================
+
+    const handleCategoryInputChange = (event) => {
+
+        const {
+            name,
+            value
+        } = event.target;
+
+        setCategoryForm((previousData) => ({
+            ...previousData,
+            [name]: value
+        }));
+
+    };
+
+
+    // ==========================================
+    // ADD SUPPLIER FROM PRODUCT FORM
+    // ==========================================
+
+    const handleAddSupplier = async (event) => {
+
+        event.preventDefault();
 
         setInlineFormError("");
 
-    } catch (error) {
+        if (!supplierForm.supplier_name.trim()) {
 
-        console.error(
-            "Error adding supplier:",
-            error
-        );
-
-        setInlineFormError(
-            error.message
-        );
-
-    } finally {
-
-        setSavingSupplier(false);
-
-    }
-
-};
-
-
-// ==========================================
-// ADD CATEGORY FROM PRODUCT FORM
-// ==========================================
-
-const handleAddCategory = async (event) => {
-
-    event.preventDefault();
-
-    setInlineFormError("");
-
-    if (!categoryForm.category_name.trim()) {
-
-        setInlineFormError(
-            "Category name is required."
-        );
-
-        return;
-    }
-
-    try {
-
-        setSavingCategory(true);
-
-        const response = await fetch(
-            "http://localhost:5000/api/categories",
-            {
-                method: "POST",
-
-                headers: {
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify({
-
-                    category_name:
-                        categoryForm.category_name.trim()
-
-                })
-            }
-        );
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-
-            throw new Error(
-                result.message ||
-                "Failed to add category."
+            setInlineFormError(
+                "Supplier name is required."
             );
+
+            return;
+        }
+
+        try {
+
+            setSavingSupplier(true);
+
+            const response = await fetch(
+                `${API_BASE_URL}/api/suppliers`,
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        supplier_name:
+                            supplierForm.supplier_name.trim(),
+
+                        contact:
+                            supplierForm.contact.trim(),
+
+                        email:
+                            supplierForm.email.trim(),
+
+                        address:
+                            supplierForm.address.trim()
+
+                    })
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+
+                throw new Error(
+                    result.message ||
+                    "Failed to add supplier."
+                );
+
+            }
+
+            // Refresh supplier list
+            fetchSuppliers();
+
+            // Automatically select new supplier
+            setFormData((previousData) => ({
+                ...previousData,
+                supplier_id: String(result.supplier_id)
+            }));
+
+            // Reset supplier form
+            setSupplierForm({
+                supplier_name: "",
+                contact: "",
+                email: "",
+                address: ""
+            });
+
+            setShowSupplierForm(false);
+
+            setInlineFormError("");
+
+        } catch (error) {
+
+            console.error(
+                "Error adding supplier:",
+                error
+            );
+
+            setInlineFormError(
+                error.message
+            );
+
+        } finally {
+
+            setSavingSupplier(false);
 
         }
 
-        // Refresh category list
-        fetchCategories();
+    };
 
-        // Automatically select new category
-        setFormData((previousData) => ({
-            ...previousData,
-            category_id: String(result.category_id)
-        }));
 
-        // Reset category form
-        setCategoryForm({
-            category_name: ""
-        });
+    // ==========================================
+    // ADD CATEGORY FROM PRODUCT FORM
+    // ==========================================
 
-        setShowCategoryForm(false);
+    const handleAddCategory = async (event) => {
+
+        event.preventDefault();
 
         setInlineFormError("");
 
-    } catch (error) {
+        if (!categoryForm.category_name.trim()) {
 
-        console.error(
-            "Error adding category:",
-            error
-        );
-
-        setInlineFormError(
-            error.message
-        );
-
-    } finally {
-
-        setSavingCategory(false);
-
-    }
-
-};
-
-// ==========================================
-// DELETE PRODUCT
-// ==========================================
-
-const handleDeleteProduct = async (productId) => {
-
-    const confirmed = window.confirm(
-        "Are you sure you want to delete this product?"
-    );
-
-    if (!confirmed) {
-        return;
-    }
-
-    try {
-
-        const response = await fetch(
-            `http://localhost:5000/api/products/${productId}`,
-            {
-                method: "DELETE"
-            }
-        );
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-
-            throw new Error(
-                result.message ||
-                "Failed to delete product."
+            setInlineFormError(
+                "Category name is required."
             );
+
+            return;
+        }
+
+        try {
+
+            setSavingCategory(true);
+
+            const response = await fetch(
+                `${API_BASE_URL}/api/categories`,
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        category_name:
+                            categoryForm.category_name.trim()
+
+                    })
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+
+                throw new Error(
+                    result.message ||
+                    "Failed to add category."
+                );
+
+            }
+
+            // Refresh category list
+            fetchCategories();
+
+            // Automatically select new category
+            setFormData((previousData) => ({
+                ...previousData,
+                category_id: String(result.category_id)
+            }));
+
+            // Reset category form
+            setCategoryForm({
+                category_name: ""
+            });
+
+            setShowCategoryForm(false);
+
+            setInlineFormError("");
+
+        } catch (error) {
+
+            console.error(
+                "Error adding category:",
+                error
+            );
+
+            setInlineFormError(
+                error.message
+            );
+
+        } finally {
+
+            setSavingCategory(false);
 
         }
 
-        // Refresh product list
-        fetchProducts();
+    };
 
-    } catch (error) {
+    // ==========================================
+    // DELETE PRODUCT
+    // ==========================================
 
-        console.error(
-            "Error deleting product:",
-            error
+    const handleDeleteProduct = async (productId) => {
+
+        const confirmed = window.confirm(
+            "Are you sure you want to delete this product?"
         );
 
-        setError(error.message);
+        if (!confirmed) {
+            return;
+        }
 
-    }
+        try {
 
-};
+            const response = await fetch(
+                `${API_BASE_URL}/api/products/${productId}`,
+                {
+                    method: "DELETE"
+                }
+            );
 
-// ==========================================
-// OPEN EDIT PRODUCT
-// ==========================================
+            const result = await response.json();
 
-const handleEditProduct = async (productId) => {
+            if (!response.ok || !result.success) {
 
-    try {
+                throw new Error(
+                    result.message ||
+                    "Failed to delete product."
+                );
+
+            }
+
+            // Refresh product list
+            fetchProducts();
+
+        } catch (error) {
+
+            console.error(
+                "Error deleting product:",
+                error
+            );
+
+            setError(error.message);
+
+        }
+
+    };
+
+    // ==========================================
+    // OPEN EDIT PRODUCT
+    // ==========================================
+
+    const handleEditProduct = async (productId) => {
+
+        try {
+
+            setFormError("");
+
+            const response = await fetch(
+                `${API_BASE_URL}/api/products/${productId}`
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+
+                throw new Error(
+                    result.message ||
+                    "Failed to fetch product."
+                );
+
+            }
+
+            const product = result.data;
+            console.log("EDIT PRODUCT DATA:", product);
+
+            setEditingProductId(productId);
+
+            fetchCategories();
+            fetchSuppliers();
+
+            setFormData({
+                product_name: product.product_name || "",
+                category_id: String(product.category_id),
+                supplier_id: String(product.supplier_id),
+                price: product.price ?? "",
+                current_stock: product.current_stock ?? "",
+                minimum_stock: product.minimum_stock ?? "",
+                reorder_level: product.reorder_level ?? ""
+            });
+
+            setShowAddModal(true);
+
+        } catch (error) {
+
+            console.error(
+                "Error loading product:",
+                error
+            );
+
+            setError(error.message);
+
+        }
+
+    };
+
+    // ==========================================
+    // ADD / UPDATE PRODUCT
+    // ==========================================
+
+    const handleAddProduct = async (event) => {
+
+        event.preventDefault();
 
         setFormError("");
 
-        const response = await fetch(
-            `http://localhost:5000/api/products/${productId}`
-        );
+        // ==========================================
+        // VALIDATION
+        // ==========================================
 
-        const result = await response.json();
+        if (!formData.product_name.trim()) {
 
-        if (!response.ok || !result.success) {
-
-            throw new Error(
-                result.message ||
-                "Failed to fetch product."
+            setFormError(
+                "Product name is required."
             );
 
+            return;
         }
 
-        const product = result.data;
-        console.log("EDIT PRODUCT DATA:", product);
+        if (!formData.category_id) {
 
-setEditingProductId(productId);
+            setFormError(
+                "Please select a category."
+            );
 
-fetchCategories();
-fetchSuppliers();
+            return;
+        }
 
-setFormData({
-    product_name: product.product_name || "",
-    category_id: String(product.category_id),
-    supplier_id: String(product.supplier_id),
-    price: product.price ?? "",
-    current_stock: product.current_stock ?? "",
-    minimum_stock: product.minimum_stock ?? "",
-    reorder_level: product.reorder_level ?? ""
-});
+        if (!formData.supplier_id) {
 
-setShowAddModal(true);
+            setFormError(
+                "Please select a supplier."
+            );
 
-    } catch (error) {
-
-        console.error(
-            "Error loading product:",
-            error
-        );
-
-        setError(error.message);
-
-    }
-
-};
-        
-// ==========================================
-// ADD / UPDATE PRODUCT
-// ==========================================
-
-const handleAddProduct = async (event) => {
-
-    event.preventDefault();
-
-    setFormError("");
-
-    // ==========================================
-    // VALIDATION
-    // ==========================================
-
-    if (!formData.product_name.trim()) {
-
-        setFormError(
-            "Product name is required."
-        );
-
-        return;
-    }
-
-    if (!formData.category_id) {
-
-        setFormError(
-            "Please select a category."
-        );
-
-        return;
-    }
-
-    if (!formData.supplier_id) {
-
-        setFormError(
-            "Please select a supplier."
-        );
-
-        return;
-    }
-
-    if (
-        formData.price === "" ||
-        Number(formData.price) < 0
-    ) {
-
-        setFormError(
-            "Please enter a valid price."
-        );
-
-        return;
-    }
-
-
-    try {
-
-        setFormLoading(true);
-
-
-        // ==========================================
-        // DETERMINE ADD OR EDIT
-        // ==========================================
-
-        const isEditing =
-            editingProductId !== null;
-
-
-        const url = isEditing
-
-            ? `http://localhost:5000/api/products/${editingProductId}`
-
-            : "http://localhost:5000/api/products";
-
-
-        const method =
-            isEditing
-                ? "PUT"
-                : "POST";
-
-
-        // ==========================================
-        // SEND REQUEST
-        // ==========================================
-
-        const response = await fetch(
-            url,
-            {
-                method: method,
-
-                headers: {
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify({
-
-                    product_name:
-                        formData.product_name.trim(),
-
-                    category_id:
-                        Number(formData.category_id),
-
-                    supplier_id:
-                        Number(formData.supplier_id),
-
-                    price:
-                        Number(formData.price),
-
-                    current_stock:
-                        Number(formData.current_stock) || 0,
-
-                    minimum_stock:
-                        Number(formData.minimum_stock) || 0,
-
-                    reorder_level:
-                        Number(formData.reorder_level) || 0
-
-                })
-            }
-        );
-
-
-        const result =
-            await response.json();
-
+            return;
+        }
 
         if (
-            !response.ok ||
-            !result.success
+            formData.price === "" ||
+            Number(formData.price) < 0
         ) {
 
-            throw new Error(
-                result.message ||
-                (
-                    isEditing
-                        ? "Failed to update product."
-                        : "Failed to add product."
-                )
+            setFormError(
+                "Please enter a valid price."
             );
 
+            return;
         }
 
 
-        // ==========================================
-        // CLOSE MODAL
-        // ==========================================
+        try {
 
-        setShowAddModal(false);
-
-        setEditingProductId(null);
-
-        setFormError("");
+            setFormLoading(true);
 
 
-        // ==========================================
-        // REFRESH PRODUCTS
-        // ==========================================
+            // ==========================================
+            // DETERMINE ADD OR EDIT
+            // ==========================================
 
-        fetchProducts();
+            const isEditing =
+                editingProductId !== null;
 
 
-    } catch (error) {
+            const url = isEditing
 
-        console.error(
-            isEditing
-                ? "Error updating product:"
-                : "Error adding product:",
-            error
-        );
+                ? `${API_BASE_URL}/api/products/${editingProductId}`
 
-        setFormError(
-            error.message
-        );
+                : `${API_BASE_URL}/api/products`;
 
-    } finally {
 
-        setFormLoading(false);
+            const method =
+                isEditing
+                    ? "PUT"
+                    : "POST";
 
-    }
 
-};
+            // ==========================================
+            // SEND REQUEST
+            // ==========================================
+
+            const response = await fetch(
+                url,
+                {
+                    method: method,
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        product_name:
+                            formData.product_name.trim(),
+
+                        category_id:
+                            Number(formData.category_id),
+
+                        supplier_id:
+                            Number(formData.supplier_id),
+
+                        price:
+                            Number(formData.price),
+
+                        current_stock:
+                            Number(formData.current_stock) || 0,
+
+                        minimum_stock:
+                            Number(formData.minimum_stock) || 0,
+
+                        reorder_level:
+                            Number(formData.reorder_level) || 0
+
+                    })
+                }
+            );
+
+
+            const result =
+                await response.json();
+
+
+            if (
+                !response.ok ||
+                !result.success
+            ) {
+
+                throw new Error(
+                    result.message ||
+                    (
+                        isEditing
+                            ? "Failed to update product."
+                            : "Failed to add product."
+                    )
+                );
+
+            }
+
+
+            // ==========================================
+            // CLOSE MODAL
+            // ==========================================
+
+            setShowAddModal(false);
+
+            setEditingProductId(null);
+
+            setFormError("");
+
+
+            // ==========================================
+            // REFRESH PRODUCTS
+            // ==========================================
+
+            fetchProducts();
+
+
+        } catch (error) {
+
+            console.error(
+                editingProductId !== null
+                    ? "Error updating product:"
+                    : "Error adding product:",
+                error
+            );
+
+            setFormError(
+                error.message
+            );
+
+        } finally {
+
+            setFormLoading(false);
+
+        }
+
+    };
 
 
     // ==========================================
@@ -1002,16 +1003,16 @@ const handleAddProduct = async (event) => {
                                     .filter(Boolean)
                             )
                         ]
-                        .map((category) => (
+                            .map((category) => (
 
-                            <option
-                                key={category}
-                                value={category}
-                            >
-                                {category}
-                            </option>
+                                <option
+                                    key={category}
+                                    value={category}
+                                >
+                                    {category}
+                                </option>
 
-                        ))
+                            ))
                     }
 
                 </select>
@@ -1260,24 +1261,24 @@ const handleAddProduct = async (event) => {
 
                                                 <td>
 
-                                                   <div className="table-actions">
-                                                    <Button type="button" onClick={() =>
-                                                    handleEditProduct(product.product_id)
-                                                    }
-                                                    >
-                                                        Edit
-                                                    </Button>
+                                                    <div className="table-actions">
+                                                        <Button type="button" onClick={() =>
+                                                            handleEditProduct(product.product_id)
+                                                        }
+                                                        >
+                                                            Edit
+                                                        </Button>
 
-                                                    <Button
-                                                    variant="danger"
-                                                    onClick={() =>
-                                                        handleDeleteProduct(
-                                                            product.product_id
-                                                        )
-                                                    }
-                                                    >
-                                                    Delete
-                                                    </Button>
+                                                        <Button
+                                                            variant="danger"
+                                                            onClick={() =>
+                                                                handleDeleteProduct(
+                                                                    product.product_id
+                                                                )
+                                                            }
+                                                        >
+                                                            Delete
+                                                        </Button>
                                                     </div>
 
                                                 </td>
@@ -1328,14 +1329,14 @@ const handleAddProduct = async (event) => {
 
                                 <h2>
                                     {editingProductId !== null
-                                    ? "Edit Product"
-                                    : "Add New Product"}
+                                        ? "Edit Product"
+                                        : "Add Product"}
                                 </h2>
 
                                 <p>
                                     {editingProductId !== null
-                                    ? "Update the product information below."
-                                    : "Enter the product information below."}
+                                        ? "Update the product information below."
+                                        : "Enter the product information below."}
                                 </p>
 
                             </div>
@@ -1403,372 +1404,372 @@ const handleAddProduct = async (event) => {
                              CATEGORY + SUPPLIER
                              ================================== */}
 
-<div className="form-row">
+                            <div className="form-row">
 
-    {/* CATEGORY */}
+                                {/* CATEGORY */}
 
-    <div className="form-group">
+                                <div className="form-group">
 
-        <label>
-            Category
-        </label>
+                                    <label>
+                                        Category
+                                    </label>
 
-        <select
-            name="category_id"
-            value={formData.category_id}
-            onChange={handleInputChange}
-        >
+                                    <select
+                                        name="category_id"
+                                        value={formData.category_id}
+                                        onChange={handleInputChange}
+                                    >
 
-            <option value="">
-                Select category
-            </option>
+                                        <option value="">
+                                            Select category
+                                        </option>
 
-            {categories.map((category) => (
+                                        {categories.map((category) => (
 
-                <option
-                    key={category.category_id}
-                    value={category.category_id}
-                >
-                    {category.category_name}
-                </option>
+                                            <option
+                                                key={category.category_id}
+                                                value={category.category_id}
+                                            >
+                                                {category.category_name}
+                                            </option>
 
-            ))}
+                                        ))}
 
-        </select>
+                                    </select>
 
-        <button
-            type="button"
-            className="app-button app-button-secondary"
-            onClick={() => {
+                                    <button
+                                        type="button"
+                                        className="app-button app-button-secondary"
+                                        onClick={() => {
 
-                setShowCategoryForm(
-                    !showCategoryForm
-                );
+                                            setShowCategoryForm(
+                                                !showCategoryForm
+                                            );
 
-                setShowSupplierForm(false);
+                                            setShowSupplierForm(false);
 
-                setInlineFormError("");
+                                            setInlineFormError("");
 
-            }}
-        >
-            + Add New Category
-        </button>
+                                        }}
+                                    >
+                                        + Add New Category
+                                    </button>
 
-    </div>
-
-
-    {/* SUPPLIER */}
-
-    <div className="form-group">
-
-        <label>
-            Supplier
-        </label>
-
-        <select
-            name="supplier_id"
-            value={formData.supplier_id}
-            onChange={handleInputChange}
-        >
-
-            <option value="">
-                Select supplier
-            </option>
-
-            {suppliers.map((supplier) => (
-
-                <option
-                    key={supplier.supplier_id}
-                    value={supplier.supplier_id}
-                >
-                    {supplier.supplier_name}
-                </option>
-
-            ))}
-
-        </select>
-
-        <button
-            type="button"
-            className="app-button app-button-secondary"
-            onClick={() => {
-
-                setShowSupplierForm(
-                    !showSupplierForm
-                );
-
-                setShowCategoryForm(false);
-
-                setInlineFormError("");
-
-            }}
-        >
-            + Add New Supplier
-        </button>
-
-    </div>
-
-</div>
+                                </div>
 
 
-{/* ==================================
+                                {/* SUPPLIER */}
+
+                                <div className="form-group">
+
+                                    <label>
+                                        Supplier
+                                    </label>
+
+                                    <select
+                                        name="supplier_id"
+                                        value={formData.supplier_id}
+                                        onChange={handleInputChange}
+                                    >
+
+                                        <option value="">
+                                            Select supplier
+                                        </option>
+
+                                        {suppliers.map((supplier) => (
+
+                                            <option
+                                                key={supplier.supplier_id}
+                                                value={supplier.supplier_id}
+                                            >
+                                                {supplier.supplier_name}
+                                            </option>
+
+                                        ))}
+
+                                    </select>
+
+                                    <button
+                                        type="button"
+                                        className="app-button app-button-secondary"
+                                        onClick={() => {
+
+                                            setShowSupplierForm(
+                                                !showSupplierForm
+                                            );
+
+                                            setShowCategoryForm(false);
+
+                                            setInlineFormError("");
+
+                                        }}
+                                    >
+                                        + Add New Supplier
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+
+                            {/* ==================================
     INLINE CATEGORY FORM
 ================================== */}
 
-{showCategoryForm && (
+                            {showCategoryForm && (
 
-    <div className="inline-create-box">
+                                <div className="inline-create-box">
 
-        <div className="inline-create-header">
+                                    <div className="inline-create-header">
 
-            <div>
+                                        <div>
 
-                <h3>
-                    Add New Category
-                </h3>
+                                            <h3>
+                                                Add New Category
+                                            </h3>
 
-                <p>
-                    Create a category without leaving this form.
-                </p>
+                                            <p>
+                                                Create a category without leaving this form.
+                                            </p>
 
-            </div>
+                                        </div>
 
-            <button
-                type="button"
-                className="inline-close-button"
-                onClick={() => {
-                    setShowCategoryForm(false);
-                    setInlineFormError("");
-                }}
-            >
-                ×
-            </button>
+                                        <button
+                                            type="button"
+                                            className="inline-close-button"
+                                            onClick={() => {
+                                                setShowCategoryForm(false);
+                                                setInlineFormError("");
+                                            }}
+                                        >
+                                            ×
+                                        </button>
 
-        </div>
-
-
-        {inlineFormError && (
-
-            <div className="form-error">
-
-                {inlineFormError}
-
-            </div>
-
-        )}
+                                    </div>
 
 
-        <div className="inline-create-content">
+                                    {inlineFormError && (
 
-            <div className="form-group">
+                                        <div className="form-error">
 
-                <label>
-                    Category Name
-                </label>
+                                            {inlineFormError}
 
-                <input
-                    type="text"
-                    name="category_name"
-                    value={categoryForm.category_name}
-                    onChange={handleCategoryInputChange}
-                    placeholder="Enter category name"
-                />
+                                        </div>
 
-            </div>
+                                    )}
 
 
-            <div className="product-form-actions">
+                                    <div className="inline-create-content">
 
-    <Button
-        type="button"
-        className="app-button app-button-secondary"
-        onClick={() => {
-            setShowCategoryForm(false);
-            setInlineFormError("");
-        }}
-        disabled={savingCategory}
-    >
-        Cancel
-    </Button>
+                                        <div className="form-group">
 
-    <Button
-        type="button"
-        className="app-button app-button-primary"
-        disabled={savingCategory}
-        onClick={handleAddCategory}
-    >
-        {savingCategory
-            ? "Adding..."
-            : "Add Category"}
-    </Button>
+                                            <label>
+                                                Category Name
+                                            </label>
 
-</div>
+                                            <input
+                                                type="text"
+                                                name="category_name"
+                                                value={categoryForm.category_name}
+                                                onChange={handleCategoryInputChange}
+                                                placeholder="Enter category name"
+                                            />
 
-        </div>
+                                        </div>
 
-    </div>
 
-)}
+                                        <div className="product-form-actions">
 
-{/* ==================================
+                                            <Button
+                                                type="button"
+                                                className="app-button app-button-secondary"
+                                                onClick={() => {
+                                                    setShowCategoryForm(false);
+                                                    setInlineFormError("");
+                                                }}
+                                                disabled={savingCategory}
+                                            >
+                                                Cancel
+                                            </Button>
+
+                                            <Button
+                                                type="button"
+                                                className="app-button app-button-primary"
+                                                disabled={savingCategory}
+                                                onClick={handleAddCategory}
+                                            >
+                                                {savingCategory
+                                                    ? "Adding..."
+                                                    : "Add Category"}
+                                            </Button>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            )}
+
+                            {/* ==================================
     INLINE SUPPLIER FORM
 ================================== */}
 
-{showSupplierForm && (
+                            {showSupplierForm && (
 
-    <div className="inline-create-box">
+                                <div className="inline-create-box">
 
-        <div className="inline-create-header">
+                                    <div className="inline-create-header">
 
-            <div>
+                                        <div>
 
-                <h3>
-                    Add New Supplier
-                </h3>
+                                            <h3>
+                                                Add New Supplier
+                                            </h3>
 
-                <p>
-                    Create a supplier without leaving this form.
-                </p>
+                                            <p>
+                                                Create a supplier without leaving this form.
+                                            </p>
 
-            </div>
+                                        </div>
 
-            <button
-                type="button"
-                className="inline-close-button"
-                onClick={() => {
-                    setShowSupplierForm(false);
-                    setInlineFormError("");
-                }}
-            >
-                ×
-            </button>
+                                        <button
+                                            type="button"
+                                            className="inline-close-button"
+                                            onClick={() => {
+                                                setShowSupplierForm(false);
+                                                setInlineFormError("");
+                                            }}
+                                        >
+                                            ×
+                                        </button>
 
-        </div>
-
-
-        {inlineFormError && (
-
-            <div className="form-error">
-
-                {inlineFormError}
-
-            </div>
-
-        )}
+                                    </div>
 
 
-        <div className="inline-create-content">
+                                    {inlineFormError && (
 
-            {/* SUPPLIER NAME */}
+                                        <div className="form-error">
 
-            <div className="form-group">
+                                            {inlineFormError}
 
-                <label>
-                    Supplier Name
-                </label>
+                                        </div>
 
-                <input
-                    type="text"
-                    name="supplier_name"
-                    value={supplierForm.supplier_name}
-                    onChange={handleSupplierInputChange}
-                    placeholder="Enter supplier name"
-                />
-
-            </div>
+                                    )}
 
 
-            {/* CONTACT + EMAIL */}
+                                    <div className="inline-create-content">
 
-            <div className="form-row">
+                                        {/* SUPPLIER NAME */}
 
-                <div className="form-group">
+                                        <div className="form-group">
 
-                    <label>
-                        Contact
-                    </label>
+                                            <label>
+                                                Supplier Name
+                                            </label>
 
-                    <input
-                        type="text"
-                        name="contact"
-                        value={supplierForm.contact}
-                        onChange={handleSupplierInputChange}
-                        placeholder="Phone number"
-                    />
+                                            <input
+                                                type="text"
+                                                name="supplier_name"
+                                                value={supplierForm.supplier_name}
+                                                onChange={handleSupplierInputChange}
+                                                placeholder="Enter supplier name"
+                                            />
 
-                </div>
-
-
-                <div className="form-group">
-
-                    <label>
-                        Email
-                    </label>
-
-                    <input
-                        type="email"
-                        name="email"
-                        value={supplierForm.email}
-                        onChange={handleSupplierInputChange}
-                        placeholder="Email address"
-                    />
-
-                </div>
-
-            </div>
+                                        </div>
 
 
-            {/* ADDRESS */}
+                                        {/* CONTACT + EMAIL */}
 
-            <div className="form-group">
+                                        <div className="form-row">
 
-                <label>
-                    Address
-                </label>
+                                            <div className="form-group">
 
-                <input
-                    type="text"
-                    name="address"
-                    value={supplierForm.address}
-                    onChange={handleSupplierInputChange}
-                    placeholder="Supplier address"
-                />
+                                                <label>
+                                                    Contact
+                                                </label>
 
-            </div>
+                                                <input
+                                                    type="text"
+                                                    name="contact"
+                                                    value={supplierForm.contact}
+                                                    onChange={handleSupplierInputChange}
+                                                    placeholder="Phone number"
+                                                />
 
-
-            {/* BUTTONS */}
-
-            <div className="inline-form-actions">
-
-                <Button
-                    type="button"
-                    onClick={() => {
-                        setShowSupplierForm(false);
-                        setInlineFormError("");
-                    }}
-                >
-                    Cancel
-                </Button>
+                                            </div>
 
 
-                <Button
-                    type="button"
-                    disabled={savingSupplier}
-                    onClick={handleAddSupplier}
-                >
-                    {savingSupplier
-                        ? "Adding..."
-                        : "Add Supplier"}
-                </Button>
+                                            <div className="form-group">
 
-            </div>
+                                                <label>
+                                                    Email
+                                                </label>
 
-        </div>
+                                                <input
+                                                    type="email"
+                                                    name="email"
+                                                    value={supplierForm.email}
+                                                    onChange={handleSupplierInputChange}
+                                                    placeholder="Email address"
+                                                />
 
-    </div>
+                                            </div>
 
-)}
+                                        </div>
+
+
+                                        {/* ADDRESS */}
+
+                                        <div className="form-group">
+
+                                            <label>
+                                                Address
+                                            </label>
+
+                                            <input
+                                                type="text"
+                                                name="address"
+                                                value={supplierForm.address}
+                                                onChange={handleSupplierInputChange}
+                                                placeholder="Supplier address"
+                                            />
+
+                                        </div>
+
+
+                                        {/* BUTTONS */}
+
+                                        <div className="inline-form-actions">
+
+                                            <Button
+                                                type="button"
+                                                onClick={() => {
+                                                    setShowSupplierForm(false);
+                                                    setInlineFormError("");
+                                                }}
+                                            >
+                                                Cancel
+                                            </Button>
+
+
+                                            <Button
+                                                type="button"
+                                                disabled={savingSupplier}
+                                                onClick={handleAddSupplier}
+                                            >
+                                                {savingSupplier
+                                                    ? "Adding..."
+                                                    : "Add Supplier"}
+                                            </Button>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            )}
 
                             {/* PRICE + STOCK */}
 
@@ -1907,13 +1908,13 @@ const handleAddProduct = async (event) => {
                                 >
 
                                     {
-                                    formLoading
-                                    ? (editingProductId !== null
-                                        ? "Updating..."
-                                        : "Adding...")
-                                    : (editingProductId !== null
-                                        ? "Update Product"
-                                        : "Add Product")
+                                        formLoading
+                                            ? (editingProductId !== null
+                                                ? "Updating..."
+                                                : "Adding...")
+                                            : (editingProductId !== null
+                                                ? "Update Product"
+                                                : "Add Product")
                                     }
 
                                 </Button>

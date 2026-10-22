@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Button from "../components/Button";
+import { API_BASE_URL } from "../config/api";
 
 function Staff() {
 
@@ -40,7 +41,7 @@ const [statusFilter, setStatusFilter] = useState("");
                 localStorage.getItem("token");
 
             const response = await fetch(
-                "http://localhost:5000/api/auth/staff",
+                `${API_BASE_URL}/api/auth/staff`,
                 {
                     method: "GET",
 
@@ -110,7 +111,7 @@ const [statusFilter, setStatusFilter] = useState("");
                 localStorage.getItem("token");
 
             const response = await fetch(
-                "http://localhost:5000/api/auth/staff",
+                `${API_BASE_URL}/api/auth/staff`,
                 {
                     method: "POST",
 
@@ -188,7 +189,7 @@ const [statusFilter, setStatusFilter] = useState("");
                 localStorage.getItem("token");
 
             const response = await fetch(
-                `http://localhost:5000/api/auth/staff/${staffId}/status`,
+                `${API_BASE_URL}/api/auth/staff/${staffId}/status`,
                 {
                     method: "PATCH",
 

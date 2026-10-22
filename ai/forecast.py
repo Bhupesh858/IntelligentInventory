@@ -3,11 +3,46 @@
 # Demand Forecasting + Reorder Intelligence
 # ==========================================
 
+import os
+from pathlib import Path
+from datetime import date, timedelta
+import warnings
 import mysql.connector
 import pandas as pd
-
 from sklearn.linear_model import LinearRegression
-from datetime import date, timedelta
+
+# Suppress pandas UserWarning when using mysql.connector with pd.read_sql
+warnings.filterwarnings("ignore", message=".*pandas only supports SQLAlchemy.*")
+
+
+# ==========================================
+# LOAD ENVIRONMENT CONFIGURATION
+# ==========================================
+
+env_candidates = [
+    Path(__file__).resolve().parent.parent / "backend" / ".env",
+    Path("backend/.env"),
+    Path(".env")
+]
+
+for env_candidate in env_candidates:
+    if env_candidate.exists():
+        with open(env_candidate, "r", encoding="utf-8") as env_file:
+            for env_line in env_file:
+                env_line = env_line.strip()
+                if env_line and not env_line.startswith("#") and "=" in env_line:
+                    k, v = env_line.split("=", 1)
+                    k = k.strip()
+                    v = v.strip().strip("'\"")
+                    if k and k not in os.environ:
+                        os.environ[k] = v
+        break
+
+db_host = os.environ.get("DB_HOST", "localhost")
+db_port = int(os.environ.get("DB_PORT", 3306))
+db_user = os.environ.get("DB_USER", "root")
+db_password = os.environ.get("DB_PASSWORD", "")
+db_name = os.environ.get("DB_NAME", "intelligent_inventory")
 
 
 # ==========================================
@@ -15,11 +50,11 @@ from datetime import date, timedelta
 # ==========================================
 
 connection = mysql.connector.connect(
-    host="localhost",
-    port=3306,
-    user="root",
-    password="Bhupesh@2003",
-    database="intelligent_inventory"
+    host=db_host,
+    port=db_port,
+    user=db_user,
+    password=db_password,
+    database=db_name
 )
 
 
@@ -651,122 +686,95 @@ ai_lookup = reorder_df.set_index(
 
 cursor = connection.cursor()
 
+# Wrap forecast deletion and insertion in an atomic transaction
+# to prevent data loss if an unexpected error occurs midway.
+try:
+    if connection.in_transaction:
+        connection.commit()
+    try:
+        connection.start_transaction()
+    except Exception:
+        pass
 
-# Remove previous daily forecasts
-# Prevents duplicate forecast records
+    # Remove previous daily forecasts
+    cursor.execute("DELETE FROM forecasts")
 
-cursor.execute(
-    "DELETE FROM forecasts"
-)
-
-
-insert_forecast_query = """
-    INSERT INTO forecasts
-    (
-        product_id,
-        forecast_date,
-        predicted_demand,
-        model_used,
-        forecast_confidence
-    )
-    VALUES (%s, %s, %s, %s, %s)
-"""
-
-
-for result in forecast_results:
-
-    cursor.execute(
-        insert_forecast_query,
+    insert_forecast_query = """
+        INSERT INTO forecasts
         (
-            result["product_id"],
-            result["forecast_date"],
-            result["predicted_demand"],
-            result["model_used"],
-            result["forecast_confidence"]
-        )
-    )
-
-
-connection.commit()
-
-
-# ==========================================
-# SAVE AI REORDER RECOMMENDATIONS
-# ==========================================
-
-# Remove previous AI recommendations
-
-cursor.execute(
-    "DELETE FROM ai_reorder_recommendations"
-)
-
-
-insert_recommendation_query = """
-    INSERT INTO ai_reorder_recommendations
-    (
-        product_id,
-        forecast_7_days,
-        demand_std,
-        safety_stock,
-        recommended_stock_level,
-        recommended_reorder,
-        stock_status,
-        forecast_confidence
-    )
-    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
-"""
-
-
-for product_id, ai_data in ai_lookup.iterrows():
-
-    # Get confidence for this product
-
-    product_forecast = forecast_df[
-        forecast_df["product_id"] == product_id
-    ]
-
-    forecast_confidence = (
-        product_forecast[
-            "forecast_confidence"
-        ].iloc[0]
-    )
-
-
-    cursor.execute(
-        insert_recommendation_query,
-        (
-            int(product_id),
-
-            float(
-                ai_data["forecast_7_days"]
-            ),
-
-            float(
-                ai_data["demand_std"]
-            ),
-
-            float(
-                ai_data["safety_stock"]
-            ),
-
-            float(
-                ai_data["recommended_stock_level"]
-            ),
-
-            int(
-                ai_data["recommended_reorder"]
-            ),
-
-            ai_data["stock_status"],
-
+            product_id,
+            forecast_date,
+            predicted_demand,
+            model_used,
             forecast_confidence
         )
-    )
+        VALUES (%s, %s, %s, %s, %s)
+    """
 
+    for result in forecast_results:
+        cursor.execute(
+            insert_forecast_query,
+            (
+                result["product_id"],
+                result["forecast_date"],
+                result["predicted_demand"],
+                result["model_used"],
+                result["forecast_confidence"]
+            )
+        )
 
-connection.commit()
+    # Remove previous AI recommendations
+    cursor.execute("DELETE FROM ai_reorder_recommendations")
 
-cursor.close()
+    insert_recommendation_query = """
+        INSERT INTO ai_reorder_recommendations
+        (
+            product_id,
+            forecast_7_days,
+            demand_std,
+            safety_stock,
+            recommended_stock_level,
+            recommended_reorder,
+            stock_status,
+            forecast_confidence
+        )
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+    """
+
+    for product_id, ai_data in ai_lookup.iterrows():
+        product_forecast = forecast_df[
+            forecast_df["product_id"] == product_id
+        ]
+        forecast_confidence = (
+            product_forecast[
+                "forecast_confidence"
+            ].iloc[0]
+        )
+
+        cursor.execute(
+            insert_recommendation_query,
+            (
+                int(product_id),
+                float(ai_data["forecast_7_days"]),
+                float(ai_data["demand_std"]),
+                float(ai_data["safety_stock"]),
+                float(ai_data["recommended_stock_level"]),
+                int(ai_data["recommended_reorder"]),
+                ai_data["stock_status"],
+                forecast_confidence
+            )
+        )
+
+    connection.commit()
+    print("Forecasts and reorder recommendations successfully saved to database.")
+
+except Exception as save_error:
+    connection.rollback()
+    print(f"Error saving AI forecast results: {save_error}")
+    raise save_error
+
+finally:
+    cursor.close()
 
 
 # ==========================================

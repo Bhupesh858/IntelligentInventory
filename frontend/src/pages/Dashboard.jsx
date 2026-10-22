@@ -12,6 +12,7 @@ import {
     Pie,
     Cell
 } from "recharts";
+import { API_BASE_URL } from "../config/api";
 
 // ==========================================
 // DYNAMIC CATEGORY COLOR
@@ -55,7 +56,7 @@ function Dashboard() {
         // ==============================
         // FETCH PRODUCTS
         // ==============================
-        fetch("http://localhost:5000/api/products")
+        fetch(`${API_BASE_URL}/api/products`)
             .then((response) => {
                 if (!response.ok) {
                     throw new Error("Failed to fetch products.");
@@ -167,7 +168,7 @@ function Dashboard() {
 // ==============================
 // FETCH RECENT TRANSACTIONS
 // ==============================
-fetch("http://localhost:5000/api/inventory/transactions")
+fetch(`${API_BASE_URL}/api/inventory/transactions`)
     .then((response) => {
         if (!response.ok) {
             throw new Error("Failed to fetch inventory transactions.");
@@ -194,7 +195,7 @@ fetch("http://localhost:5000/api/inventory/transactions")
 // ==============================
 // FETCH CATEGORIES
 // ==============================
-fetch("http://localhost:5000/api/categories")
+fetch(`${API_BASE_URL}/api/categories`)
     .then((response) => {
         if (!response.ok) {
             throw new Error("Failed to fetch categories.");
@@ -220,7 +221,7 @@ fetch("http://localhost:5000/api/categories")
 // ==============================
 // FETCH SALES
 // ==============================
-fetch("http://localhost:5000/api/sales")
+fetch(`${API_BASE_URL}/api/sales`)
     .then((response) => {
         if (!response.ok) {
             throw new Error("Failed to fetch sales.");
@@ -420,7 +421,7 @@ console.log(
 // ==============================
 // FETCH PURCHASES
 // ==============================
-fetch("http://localhost:5000/api/purchases")
+fetch(`${API_BASE_URL}/api/purchases`)
     .then((response) => {
         if (!response.ok) {
             throw new Error("Failed to fetch purchases.");
@@ -1372,7 +1373,7 @@ console.log(
 
     <ResponsiveContainer width="100%" height={280}>
 
-        <PieChart>
+        <PieChart style={{ outline: "none" }}>
 
             <Pie
     data={categoryStockData}
@@ -1380,14 +1381,18 @@ console.log(
     nameKey="category"
     cx="50%"
     cy="50%"
-    outerRadius={115}
-    innerRadius={72}
+    outerRadius="80%"
+    innerRadius="50%"
     strokeWidth={0}
+    stroke="none"
+    style={{ outline: "none" }}
 >
     {categoryStockData.map((entry, index) => (
         <Cell
     key={`cell-${index}`}
     fill={`url(#categoryGradient-${index})`}
+    stroke="none"
+    style={{ outline: "none" }}
 />
     ))}
 </Pie>
@@ -1424,7 +1429,7 @@ console.log(
     </linearGradient>
 </defs>
 
-            <Tooltip />
+            <Tooltip wrapperStyle={{ outline: "none" }} />
 
 <defs>
     {categoryStockData.map((entry, index) => {
@@ -1499,6 +1504,7 @@ console.log(
         left: 0,
         bottom: 5,
     }}
+    style={{ outline: "none" }}
 >
 
     <defs>
@@ -1546,6 +1552,7 @@ console.log(
     />
 
     <Tooltip
+    wrapperStyle={{ outline: "none" }}
     content={({ active, payload, label }) => {
         if (!active || !payload || !payload.length) {
             return null;
@@ -1603,14 +1610,19 @@ console.log(
             filter:
                 "drop-shadow(0 3px 4px rgba(37, 99, 235, 0.30)) " +
                 "drop-shadow(0 8px 10px rgba(37, 99, 235, 0.16))",
+            outline: "none",
         }}
         dot={{
             r: 4,
             fill: "#ffffff",
             stroke: "#2563eb",
             strokeWidth: 2,
+            style: { outline: "none" },
         }}
-        activeDot={{ r: 6 }}
+        activeDot={{
+            r: 6,
+            style: { outline: "none" },
+        }}
         connectNulls={true}
     />
 
@@ -1745,6 +1757,7 @@ console.log(
                     left: 0,
                     bottom: 5,
                 }}
+                style={{ outline: "none" }}
             >
 
                 <defs>
@@ -1796,6 +1809,7 @@ console.log(
                 />
 
                 <Tooltip
+    wrapperStyle={{ outline: "none" }}
     content={({ active, payload, label }) => {
         if (!active || !payload || !payload.length) {
             return null;
@@ -1852,14 +1866,19 @@ console.log(
                         filter:
                             "drop-shadow(0 3px 4px rgba(234, 88, 12, 0.30)) " +
                             "drop-shadow(0 8px 10px rgba(234, 88, 12, 0.16))",
+                        outline: "none",
                     }}
                     dot={{
                         r: 4,
                         fill: "#ffffff",
                         stroke: "#ea580c",
                         strokeWidth: 2,
+                        style: { outline: "none" },
                     }}
-                    activeDot={{ r: 6 }}
+                    activeDot={{
+                        r: 6,
+                        style: { outline: "none" },
+                    }}
                     connectNulls={true}
                 />
 

@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { API_BASE_URL } from "../config/api";
 
 function Register({ onRegister }) {
 
@@ -39,7 +40,7 @@ function Register({ onRegister }) {
             setLoading(true);
 
             const response = await fetch(
-                "http://localhost:5000/api/auth/register",
+                `${API_BASE_URL}/api/auth/register`,
                 {
                     method: "POST",
 

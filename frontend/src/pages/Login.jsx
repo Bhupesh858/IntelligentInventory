@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { API_BASE_URL } from "../config/api";
 
 function Login({ onLogin, onRegister }) {
 
@@ -43,7 +44,7 @@ function Login({ onLogin, onRegister }) {
             setLoading(true);
 
             const response = await fetch(
-                "http://localhost:5000/api/auth/login",
+                `${API_BASE_URL}/api/auth/login`,
                 {
                     method: "POST",
 
@@ -130,7 +131,7 @@ function Login({ onLogin, onRegister }) {
                 setResetLoading(true);
 
                 const response = await fetch(
-                    "http://localhost:5000/api/auth/forgot-password",
+                    `${API_BASE_URL}/api/auth/forgot-password`,
                     {
                         method: "POST",
 
@@ -216,7 +217,7 @@ function Login({ onLogin, onRegister }) {
                 setResetLoading(true);
 
                 const response = await fetch(
-                    "http://localhost:5000/api/auth/reset-password",
+                    `${API_BASE_URL}/api/auth/reset-password`,
                     {
                         method: "POST",
 

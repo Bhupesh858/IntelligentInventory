@@ -53,17 +53,21 @@ app.get("/api/test-db", async (req, res) => {
     }
 });
 
-// Product routes
-app.use("/api/products", productRoutes);
-app.use("/api/purchases", purchaseRoutes);
-app.use("/api/sales", salesRoutes);
-app.use("/api/categories", categoryRoutes);
-app.use("/api/suppliers", supplierRoutes);
+const { authenticateToken } = require("./middleware/authMiddleware");
+
+// Public authentication routes
 app.use("/api/auth", authRoutes);
-app.use("/api/inventory", inventoryRoutes);
-app.use("/api/reports", reportRoutes);
+
+// Protected business routes
+app.use("/api/products", authenticateToken, productRoutes);
+app.use("/api/purchases", authenticateToken, purchaseRoutes);
+app.use("/api/sales", authenticateToken, salesRoutes);
+app.use("/api/categories", authenticateToken, categoryRoutes);
+app.use("/api/suppliers", authenticateToken, supplierRoutes);
+app.use("/api/inventory", authenticateToken, inventoryRoutes);
+app.use("/api/reports", authenticateToken, reportRoutes);
 app.use("/api/settings", settingsRoutes);
-app.use("/api/forecasts", forecastRoutes);
+app.use("/api/forecasts", authenticateToken, forecastRoutes);
 
 // Start server
 app.listen(PORT, () => {

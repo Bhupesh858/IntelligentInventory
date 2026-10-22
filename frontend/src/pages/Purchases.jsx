@@ -1,5 +1,7 @@
 
 import { useEffect, useState } from "react";
+import Button from "../components/Button";
+import { API_BASE_URL } from "../config/api";
 
 function Purchases() {
 
@@ -92,7 +94,7 @@ const [supplierFilter, setSupplierFilter] = useState("");
             setError("");
 
             const response = await fetch(
-                "http://localhost:5000/api/purchases"
+                `${API_BASE_URL}/api/purchases`
             );
 
             const result = await response.json();
@@ -135,7 +137,7 @@ const [supplierFilter, setSupplierFilter] = useState("");
         try {
 
             const response = await fetch(
-                "http://localhost:5000/api/suppliers"
+                `${API_BASE_URL}/api/suppliers`
             );
 
             const result = await response.json();
@@ -174,7 +176,7 @@ const [supplierFilter, setSupplierFilter] = useState("");
         try {
 
             const response = await fetch(
-                "http://localhost:5000/api/products"
+                `${API_BASE_URL}/api/products`
             );
 
             const result = await response.json();
@@ -213,7 +215,7 @@ const [supplierFilter, setSupplierFilter] = useState("");
         try {
 
             const response = await fetch(
-                "http://localhost:5000/api/categories"
+                `${API_BASE_URL}/api/categories`
             );
 
             const result = await response.json();
@@ -301,8 +303,8 @@ const handleAddPurchase = async (event) => {
 
         const response = await fetch(
             editingPurchase
-        ? `http://localhost:5000/api/purchases/${editingPurchase.purchase_id}`
-        : "http://localhost:5000/api/purchases",
+        ? `${API_BASE_URL}/api/purchases/${editingPurchase.purchase_id}`
+        : `${API_BASE_URL}/api/purchases`,
     {
         method: editingPurchase ? "PUT" : "POST",
 
@@ -422,7 +424,7 @@ const handleDeletePurchase = async (purchaseId) => {
         setPurchaseError("");
 
         const response = await fetch(
-            `http://localhost:5000/api/purchases/${purchaseId}`,
+            `${API_BASE_URL}/api/purchases/${purchaseId}`,
             {
                 method: "DELETE"
             }
@@ -518,7 +520,7 @@ const handleDeletePurchase = async (purchaseId) => {
             
 
             const response = await fetch(
-                "http://localhost:5000/api/suppliers",
+                `${API_BASE_URL}/api/suppliers`,
                 {
                     method: "POST",
 
@@ -638,7 +640,7 @@ const handleDeletePurchase = async (purchaseId) => {
         setProductLoading(true);
 
             const response = await fetch(
-                "http://localhost:5000/api/products",
+                `${API_BASE_URL}/api/products`,
                 {
                     method: "POST",
 
@@ -869,12 +871,11 @@ const filteredPurchases = purchases.filter((purchase) => {
 
     </div>
 
-    <button
-        className="app-button app-button-primary"
+    <Button
         onClick={openPurchaseModal}
     >
         + Add Purchase
-    </button>
+    </Button>
 
 </div>
 
@@ -1130,27 +1131,30 @@ const filteredPurchases = purchases.filter((purchase) => {
                     }
                 </td>
 
-                <td style={{ display: "flex", gap: "10px" }}>
+                <td>
 
-                    <button
-                        className="app-button app-button-primary"
-                        onClick={() =>
-                            handleEditPurchase(purchase)
-                        }
-                    >
-                        Edit
-                    </button>
+                    <div className="table-actions">
+                        <Button
+                            type="button"
+                            onClick={() =>
+                                handleEditPurchase(purchase)
+                            }
+                        >
+                            Edit
+                        </Button>
 
-                    <button
-                        className="app-button app-button-danger"
-                        onClick={() =>
-                            handleDeletePurchase(
-                                purchase.purchase_id
-                            )
-                        }
-                    >
-                        Delete
-                    </button>
+                        <Button
+                            variant="danger"
+                            type="button"
+                            onClick={() =>
+                                handleDeletePurchase(
+                                    purchase.purchase_id
+                                )
+                            }
+                        >
+                            Delete
+                        </Button>
+                    </div>
 
                 </td>
 

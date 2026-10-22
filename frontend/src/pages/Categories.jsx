@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import Button from "../components/Button";
+import { API_BASE_URL } from "../config/api";
 
 function Categories() {
 
@@ -51,7 +52,7 @@ function Categories() {
 
         setLoading(true);
 
-        fetch("http://localhost:5000/api/categories")
+        fetch(`${API_BASE_URL}/api/categories`)
 
             .then((response) => {
 
@@ -143,7 +144,7 @@ function Categories() {
             setFormError("");
 
             const response = await fetch(
-                `http://localhost:5000/api/categories/${categoryId}`
+                `${API_BASE_URL}/api/categories/${categoryId}`
             );
 
             const result = await response.json();
@@ -237,9 +238,9 @@ function Categories() {
 
             const url = isEditing
 
-                ? `http://localhost:5000/api/categories/${editingCategoryId}`
+                ? `${API_BASE_URL}/api/categories/${editingCategoryId}`
 
-                : "http://localhost:5000/api/categories";
+                : `${API_BASE_URL}/api/categories`;
 
 
             const method =
@@ -339,14 +340,14 @@ function Categories() {
 
         if (!confirmed) {
             return;
-        } 
+        }
 
         setDeleteError("");
 
         try {
 
             const response = await fetch(
-                `http://localhost:5000/api/categories/${categoryId}`,
+                `${API_BASE_URL}/api/categories/${categoryId}`,
                 {
                     method: "DELETE"
                 }
@@ -376,8 +377,8 @@ function Categories() {
 
 
         } catch (error) {
-            
-            console.error("Error deleting category:",error);
+
+            console.error("Error deleting category:", error);
             setDeleteError(error.message);
         }
 
@@ -486,17 +487,17 @@ function Categories() {
 
                     <span className="product-count">
 
-    {filteredCategories.length}
+                        {filteredCategories.length}
 
-    {" "}
+                        {" "}
 
-    {
-        filteredCategories.length === 1
-            ? "Category"
-            : "Categories"
-    }
+                        {
+                            filteredCategories.length === 1
+                                ? "Category"
+                                : "Categories"
+                        }
 
-</span>
+                    </span>
 
                 </div>
 
@@ -520,25 +521,25 @@ function Categories() {
                      ERROR
                     ========================================== */}
 
-{deleteError && (
+                {deleteError && (
 
-    <div className="form-error">
+                    <div className="form-error">
 
-        <span>
-            {deleteError}
-        </span>
+                        <span>
+                            {deleteError}
+                        </span>
 
-        <button
-            type="button"
-            className="error-close-button"
-            onClick={() => setDeleteError("")}
-        >
-            ×
-        </button>
+                        <button
+                            type="button"
+                            className="error-close-button"
+                            onClick={() => setDeleteError("")}
+                        >
+                            ×
+                        </button>
 
-    </div>
+                    </div>
 
-)}
+                )}
 
 
                 {/* ==========================================
@@ -574,7 +575,7 @@ function Categories() {
 
                             <tbody>
 
-                              {filteredCategories.length === 0 ? (
+                                {filteredCategories.length === 0 ? (
 
                                     <tr>
 
@@ -584,16 +585,16 @@ function Categories() {
                                         >
 
                                             <strong>
-    No categories found
-</strong>
+                                                No categories found
+                                            </strong>
 
-<span>
-    {
-        searchTerm
-            ? "Try changing your search."
-            : "Add a category to get started."
-    }
-</span>
+                                            <span>
+                                                {
+                                                    searchTerm
+                                                        ? "Try changing your search."
+                                                        : "Add a category to get started."
+                                                }
+                                            </span>
 
                                         </td>
 

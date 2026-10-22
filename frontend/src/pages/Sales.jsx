@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Button from "../components/Button";
+import { API_BASE_URL } from "../config/api";
 
 function Sales() {
 
@@ -58,7 +59,7 @@ const [productFilter, setProductFilter] = useState("");
             setError("");
 
             const response = await fetch(
-                "http://localhost:5000/api/sales"
+                `${API_BASE_URL}/api/sales`
             );
 
             const result = await response.json();
@@ -101,7 +102,7 @@ const [productFilter, setProductFilter] = useState("");
         try {
 
             const response = await fetch(
-                "http://localhost:5000/api/products"
+                `${API_BASE_URL}/api/products`
             );
 
             const result = await response.json();
@@ -255,9 +256,9 @@ const handleSaveSale = async (event) => {
 
         const url = isEditing
 
-            ? `http://localhost:5000/api/sales/${editingSale.sale_id}`
+            ? `${API_BASE_URL}/api/sales/${editingSale.sale_id}`
 
-            : "http://localhost:5000/api/sales";
+            : `${API_BASE_URL}/api/sales`;
 
 
         const response = await fetch(
@@ -412,7 +413,7 @@ const handleDeleteSale = async (saleId) => {
         setError("");
 
         const response = await fetch(
-            `http://localhost:5000/api/sales/${saleId}`,
+            `${API_BASE_URL}/api/sales/${saleId}`,
             {
                 method: "DELETE"
             }

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 
 import Button from "../components/Button";
+import { API_BASE_URL } from "../config/api";
 
 function Suppliers() {
 
@@ -58,7 +59,7 @@ function Suppliers() {
 
         setLoading(true);
 
-        fetch("http://localhost:5000/api/suppliers")
+        fetch(`${API_BASE_URL}/api/suppliers`)
 
             .then((response) => {
 
@@ -213,9 +214,9 @@ function Suppliers() {
 
             const url = isEditing
 
-                ? `http://localhost:5000/api/suppliers/${editingSupplierId}`
+                ? `${API_BASE_URL}/api/suppliers/${editingSupplierId}`
 
-                : "http://localhost:5000/api/suppliers";
+                : `${API_BASE_URL}/api/suppliers`;
 
 
             const method =
@@ -318,7 +319,7 @@ function Suppliers() {
             setFormError("");
 
             const response = await fetch(
-                `http://localhost:5000/api/suppliers/${supplierId}`
+                `${API_BASE_URL}/api/suppliers/${supplierId}`
             );
 
 
@@ -407,7 +408,7 @@ const handleDeleteSupplier = async (supplierId) => {
     try {
 
         const response = await fetch(
-            `http://localhost:5000/api/suppliers/${supplierId}`,
+            `${API_BASE_URL}/api/suppliers/${supplierId}`,
             {
                 method: "DELETE"
             }

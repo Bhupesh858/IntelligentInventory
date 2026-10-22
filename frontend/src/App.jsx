@@ -14,6 +14,7 @@ import Dashboard from "./pages/Dashboard";
 import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
 import Forecast from "./pages/Forecast";
+import { API_BASE_URL } from "./config/api";
 
 function App() {
 
@@ -457,7 +458,7 @@ if (!user) {
 
     {user?.profile_image ? (
         <img
-            src={`http://localhost:5000${user.profile_image}`}
+            src={`${API_BASE_URL}${user.profile_image}`}
             alt="Profile"
         />
     ) : (

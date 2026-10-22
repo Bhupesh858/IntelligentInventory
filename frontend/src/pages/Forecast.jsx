@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { API_BASE_URL } from "../config/api";
 
 function Forecast() {
 
@@ -34,9 +35,9 @@ function Forecast() {
                     forecastResponse,
                     recommendationResponse
                 ] = await Promise.all([
-                    fetch("http://localhost:5000/api/products"),
-                    fetch("http://localhost:5000/api/forecasts"),
-                    fetch("http://localhost:5000/api/forecasts/recommendations")
+                    fetch(`${API_BASE_URL}/api/products`),
+                    fetch(`${API_BASE_URL}/api/forecasts`),
+                    fetch(`${API_BASE_URL}/api/forecasts/recommendations`)
                 ]);
 
                 if (
@@ -105,7 +106,7 @@ function Forecast() {
             // Start AI forecasting and wait for Python
             // to completely finish.
             const response = await fetch(
-                "http://localhost:5000/api/forecasts/run",
+                `${API_BASE_URL}/api/forecasts/run`,
                 {
                     method: "POST",
                 }
@@ -124,9 +125,9 @@ function Forecast() {
                 forecastResponse,
                 recommendationResponse
             ] = await Promise.all([
-                fetch("http://localhost:5000/api/forecasts"),
+                fetch(`${API_BASE_URL}/api/forecasts`),
                 fetch(
-                    "http://localhost:5000/api/forecasts/recommendations"
+                    `${API_BASE_URL}/api/forecasts/recommendations`
                 )
             ]);
 
@@ -372,43 +373,43 @@ function Forecast() {
 
                 <div className="forecast-header-actions">
 
-    <button
-        type="button"
-        className="forecast-run-ai-button"
-        onClick={handleRunAI}
-        disabled={runningAI}
-    >
-        <span className="forecast-run-ai-icon">
-            ✦
-        </span>
+                    <button
+                        type="button"
+                        className="forecast-run-ai-button"
+                        onClick={handleRunAI}
+                        disabled={runningAI}
+                    >
+                        <span className="forecast-run-ai-icon">
+                            ✦
+                        </span>
 
-        {runningAI
-            ? "Running AI..."
-            : "Run AI Forecast"
-        }
-    </button>
+                        {runningAI
+                            ? "Running AI..."
+                            : "Run AI Forecast"
+                        }
+                    </button>
 
-    <div className="forecast-engine-status">
+                    <div className="forecast-engine-status">
 
-        <div className="forecast-engine-icon">
-            ✦
-        </div>
+                        <div className="forecast-engine-icon">
+                            ✦
+                        </div>
 
-        <div>
+                        <div>
 
-            <strong>
-                Prediction Engine
-            </strong>
+                            <strong>
+                                Prediction Engine
+                            </strong>
 
-            <span>
-                Linear Regression
-            </span>
+                            <span>
+                                Linear Regression
+                            </span>
 
-        </div>
+                        </div>
 
-    </div>
+                    </div>
 
-</div>
+                </div>
 
             </div>
 
