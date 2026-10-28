@@ -11,3 +11,4 @@ Disallow: /forecast
 Disallow: /reports
 Disallow: /settings
 
+Sitemap: https://intelligent-inventory-ten.vercel.app/sitemap.xml
