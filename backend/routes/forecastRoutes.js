@@ -19,8 +19,9 @@ function runAIForecast() {
             "../../ai/forecast.py"
         );
 
+        const pythonCmd = process.env.PYTHON_PATH || "python";
         const pythonProcess = spawn(
-            "python",
+            pythonCmd,
             [forecastScript],
             {
                 windowsHide: true

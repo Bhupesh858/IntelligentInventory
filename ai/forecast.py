@@ -49,13 +49,16 @@ db_name = os.environ.get("DB_NAME", "intelligent_inventory")
 # DATABASE CONNECTION
 # ==========================================
 
-connection = mysql.connector.connect(
-    host=db_host,
-    port=db_port,
-    user=db_user,
-    password=db_password,
-    database=db_name
-)
+db_kwargs = {
+    "host": db_host,
+    "port": db_port,
+    "user": db_user,
+    "password": db_password,
+    "database": db_name
+}
+if os.environ.get("DB_SSL", "").lower() in ("true", "1", "yes", "required"):
+    db_kwargs["ssl_disabled"] = False
+connection = mysql.connector.connect(**db_kwargs)
 
 
 # ==========================================
