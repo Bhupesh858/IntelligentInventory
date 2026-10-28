@@ -9,6 +9,19 @@ const {
     requireAdmin
 } = require("../middleware/authMiddleware");
 
+const rateLimit = require("express-rate-limit");
+
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 15,
+    message: {
+        success: false,
+        message: "Too many login attempts. Please try again after 15 minutes."
+    },
+    standardHeaders: true,
+    legacyHeaders: false
+});
+
 const router = express.Router();
 
 
@@ -17,7 +30,7 @@ const router = express.Router();
 // POST /api/auth/login
 // ==========================================
 
-router.post("/login", async (req, res) => {
+router.post("/login", loginLimiter, async (req, res) => {
 
     try {
 
@@ -703,13 +716,19 @@ router.post("/forgot-password", async (req, res) => {
         // EMAIL FOUND
         // ==========================================
 
+        const resetToken = jwt.sign(
+            {
+                email: trimmedEmail,
+                purpose: "password_reset"
+            },
+            process.env.JWT_SECRET,
+            { expiresIn: "15m" }
+        );
+
         return res.status(200).json({
-
             success: true,
-
-            message:
-                "Email verified successfully."
-
+            message: "Email verified successfully.",
+            resetToken
         });
 
 
@@ -743,35 +762,52 @@ router.post("/reset-password", async (req, res) => {
 
         const {
             email,
+            resetToken,
             newPassword
         } = req.body;
 
 
         // ==========================================
-        // VALIDATION
+        // VALIDATION & TOKEN VERIFICATION
         // ==========================================
 
-        if (!email || !newPassword) {
-
+        if (!newPassword) {
             return res.status(400).json({
                 success: false,
-                message: "Email and new password are required."
+                message: "New password is required."
             });
-
         }
 
-
-        const trimmedEmail =
-            email.trim().toLowerCase();
-
-
         if (newPassword.length < 6) {
-
             return res.status(400).json({
                 success: false,
                 message: "Password must contain at least 6 characters."
             });
+        }
 
+        let verifiedEmail = null;
+
+        if (resetToken) {
+            try {
+                const decoded = jwt.verify(resetToken, process.env.JWT_SECRET);
+                if (decoded.purpose !== "password_reset") {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Invalid password reset token."
+                    });
+                }
+                verifiedEmail = decoded.email;
+            } catch (err) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Password reset token has expired or is invalid. Please request a new one."
+                });
+            }
+        } else {
+            return res.status(400).json({
+                success: false,
+                message: "Password reset token is required."
+            });
         }
 
 
@@ -787,7 +823,7 @@ router.post("/reset-password", async (req, res) => {
             FROM users
             WHERE email = ?
             `,
-            [trimmedEmail]
+            [verifiedEmail]
         );
 
 

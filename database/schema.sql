@@ -36,6 +36,7 @@ CREATE TABLE `forecasts` (
   `forecast_confidence` varchar(20) DEFAULT NULL,
   PRIMARY KEY (`forecast_id`),
   KEY `product_id` (`product_id`),
+  KEY `idx_forecasts_lookup` (`product_id`,`forecast_date`),
   CONSTRAINT `forecasts_ibfk_1` FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=4698 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
@@ -47,6 +48,7 @@ CREATE TABLE `inventory_transactions` (
   `transaction_date` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`transaction_id`),
   KEY `product_id` (`product_id`),
+  KEY `idx_inv_tx_date` (`transaction_date`),
   CONSTRAINT `inventory_transactions_ibfk_1` FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=418 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
@@ -76,6 +78,7 @@ CREATE TABLE `purchases` (
   PRIMARY KEY (`purchase_id`),
   KEY `product_id` (`product_id`),
   KEY `supplier_id` (`supplier_id`),
+  KEY `idx_purchases_date` (`purchase_date`),
   CONSTRAINT `purchases_ibfk_1` FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`),
   CONSTRAINT `purchases_ibfk_2` FOREIGN KEY (`supplier_id`) REFERENCES `suppliers` (`supplier_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=214 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -88,6 +91,7 @@ CREATE TABLE `sales` (
   `sale_date` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`sale_id`),
   KEY `product_id` (`product_id`),
+  KEY `idx_sales_date` (`sale_date`),
   CONSTRAINT `sales_ibfk_1` FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=232 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 

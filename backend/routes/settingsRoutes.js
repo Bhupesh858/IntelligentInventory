@@ -24,12 +24,12 @@ const storage = multer.diskStorage({
 
     filename: (req, file, cb) => {
 
-        const extension =
-            path.extname(file.originalname);
+        const ext = path.extname(file.originalname).toLowerCase();
+        const safeExtension = [".png", ".jpg", ".jpeg", ".webp"].includes(ext) ? ext : ".png";
 
         cb(
             null,
-            `profile-${req.user.user_id}${extension}`
+            `profile-${req.user.user_id}${safeExtension}`
         );
 
     }

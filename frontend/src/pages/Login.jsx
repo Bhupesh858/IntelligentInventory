@@ -19,6 +19,7 @@ function Login({ onLogin, onRegister }) {
     const [resetLoading, setResetLoading] = useState(false);
     const [resetError, setResetError] = useState("");
     const [resetSuccess, setResetSuccess] = useState("");
+    const [resetToken, setResetToken] = useState("");
 
     // ==========================================
     // LOGIN
@@ -156,6 +157,9 @@ function Login({ onLogin, onRegister }) {
 
                 }
 
+                if (result.resetToken) {
+                    setResetToken(result.resetToken);
+                }
                 setResetStep(2);
 
             } catch (error) {
@@ -227,6 +231,7 @@ function Login({ onLogin, onRegister }) {
 
                         body: JSON.stringify({
                             email: resetEmail.trim(),
+                            resetToken: resetToken,
                             newPassword: newPassword
                         })
                     }
